@@ -1,0 +1,2776 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>การออกแบบและเทคโนโลยี ม.4 | สื่อนำเสนอ Interactive Full HD (16:9)</title>
+
+  <!-- Google Fonts: Google Sans + Plus Jakarta Sans + Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Google Sans"', '"Plus Jakarta Sans"', '"Noto Sans Thai"', 'sans-serif'],
+          },
+          colors: {
+            skGreen: '#2E8B57',
+            skGreenDark: '#1E8449',
+            skGreenBg: '#F1FBF5',
+            skGreenBorder: '#BCE3CB',
+            skOrange: '#E67E22',
+            skOrangeDark: '#C05621',
+            skOrangeBg: '#FFF8F1',
+            skOrangeBorder: '#F8CCA4',
+            skYellow: '#FFF176',
+            skYellowBg: '#FFFDF0',
+            skYellowBorder: '#F6C945',
+            skCharcoal: '#1E293B',
+            skPurple: '#7C3AED',
+            skPurpleBg: '#F5F3FF',
+            skPurpleBorder: '#DDD6FE',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #FCFEFC;
+      font-family: 'Google Sans', 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
+      color: #1E293B;
+      user-select: none;
+    }
+
+    #stage-wrapper {
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      background: #FCFEFC;
+    }
+
+    /* Borderless Full HD 1920x1080 Logical Canvas (16:9) */
+    #deck-canvas {
+      width: 1920px;
+      height: 1080px;
+      background: #FCFEFC;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    /* Minimal Top-Right Page Number Badge Only */
+    #page-num-badge {
+      position: absolute;
+      top: 18px;
+      right: 32px;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #BCE3CB;
+      color: #1E8449;
+      font-weight: 800;
+      font-size: 20px;
+      padding: 6px 20px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      backdrop-filter: blur(6px);
+    }
+
+    /* Yellow Marker Highlight */
+    .hl-yellow {
+      background: linear-gradient(transparent 52%, #FFF176 52%);
+      padding: 0 8px;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+
+    /* Top-Left Tilted Green Badge */
+    .badge-green {
+      background: #2E8B57;
+      color: #FFFFFF;
+      border-radius: 18px;
+      box-shadow: 0 5px 0 #1E6B40;
+      transform: rotate(-2deg);
+    }
+
+    /* SK Tutor Worksheet Cards */
+    .card-green {
+      position: relative;
+      background: #F4FBF6;
+      border: 2.5px solid #BCE3CB;
+      border-radius: 24px;
+    }
+    .card-orange {
+      position: relative;
+      background: #FFF8F1;
+      border: 2.5px solid #F8CCA4;
+      border-radius: 24px;
+    }
+    .card-white {
+      position: relative;
+      background: #FFFFFF;
+      border: 2.5px solid #E2E8F0;
+      border-radius: 24px;
+    }
+    .card-yellow {
+      position: relative;
+      background: #FFFDF0;
+      border: 3px solid #F6C945;
+      border-radius: 22px;
+    }
+
+    .has-pill {
+      margin-top: 22px;
+      padding: 36px 28px 24px 28px;
+    }
+
+    .pill-green {
+      position: absolute;
+      top: -21px;
+      left: 24px;
+      background: #2E8B57;
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 5px 22px;
+      border-radius: 999px;
+      box-shadow: 0 4px 0 #1E6B40;
+      line-height: 1.3;
+      white-space: nowrap;
+      z-index: 5;
+    }
+    .pill-orange {
+      position: absolute;
+      top: -21px;
+      left: 24px;
+      background: #E67E22;
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 5px 22px;
+      border-radius: 999px;
+      box-shadow: 0 4px 0 #B35811;
+      line-height: 1.3;
+      white-space: nowrap;
+      z-index: 5;
+    }
+
+    .num-circle-green {
+      width: 36px; height: 36px; min-width: 36px;
+      border-radius: 999px;
+      background: #2E8B57; color: #FFFFFF;
+      font-weight: 800; font-size: 19px;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 0 #1E6B40;
+    }
+    .num-circle-orange {
+      width: 36px; height: 36px; min-width: 36px;
+      border-radius: 999px;
+      background: #E67E22; color: #FFFFFF;
+      font-weight: 800; font-size: 19px;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 0 #B35811;
+    }
+
+    /* Slide Transitions */
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 24px 44px 18px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(36px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      overflow: hidden;
+    }
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+      z-index: 10;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].sk-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].sk-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 5px solid #2E8B57;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].sk-slider::-webkit-slider-thumb:hover { transform: scale(1.12); }
+    input[type="range"].sk-slider-orange::-webkit-slider-thumb { border-color: #E67E22; }
+
+    /* SVG & UI Keyframe Animations */
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinFast { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes dashFlow { to { stroke-dashoffset: -40; } }
+    @keyframes floatY { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+    @keyframes pulseSoft { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+    @keyframes scanLine { 0% { transform: translateY(0px); } 50% { transform: translateY(220px); } 100% { transform: translateY(0px); } }
+    @keyframes scanX { 0% { transform: translateX(0px); } 50% { transform: translateX(120px); } 100% { transform: translateX(0px); } }
+    @keyframes dropFall { 0% { transform: translateY(0px); opacity: 1; } 100% { transform: translateY(65px); opacity: 0; } }
+    @keyframes eqBar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+    @keyframes flashPop { 0%, 82%, 100% { opacity: 0.15; transform: scale(0.8); } 88% { opacity: 1; transform: scale(1.3); } }
+    @keyframes waveLip { 0%, 100% { transform: scaleY(0.4); } 50% { transform: scaleY(1.35); } }
+    @keyframes sparkBlink { 0%, 100% { opacity: 0.2; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
+    @keyframes shakeErr { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
+    @keyframes ledBlink { 0%, 100% { opacity: 1; box-shadow: 0 0 12px currentColor; } 50% { opacity: 0.35; box-shadow: none; } }
+
+    .anim-spin-slow { animation: spinSlow 4.5s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-spin-fast { animation: spinFast 1.1s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-dash { stroke-dasharray: 12 8; animation: dashFlow 0.85s linear infinite; }
+    .anim-float { animation: floatY 2.6s ease-in-out infinite; }
+    .anim-pulse { animation: pulseSoft 1.4s ease-in-out infinite; }
+    .anim-scan-y { animation: scanLine 2.8s ease-in-out infinite; }
+    .anim-scan-x { animation: scanX 2.3s ease-in-out infinite; }
+    .anim-drop { animation: dropFall 1s linear infinite; }
+    .anim-eq { animation: eqBar 0.75s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+    .anim-flash { animation: flashPop 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-wave { animation: waveLip 0.55s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-spark { animation: sparkBlink 0.65s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-shake { animation: shakeErr 0.42s ease-in-out; }
+    
+    @keyframes spinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes orbitGlow { 0%, 100% { filter: drop-shadow(0 0 8px rgba(46,139,87,0.45)); } 50% { filter: drop-shadow(0 0 22px rgba(230,126,34,0.85)); } }
+    .anim-spin-rev { animation: spinReverse 9s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-orbit-glow { animation: orbitGlow 2.4s ease-in-out infinite; }
+
+    .anim-led { animation: ledBlink 1.1s ease-in-out infinite; }
+
+    /* Accordion smooth content */
+    .acc-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.32s ease, opacity 0.25s ease, margin 0.25s ease;
+      opacity: 0;
+    }
+    .acc-item.open .acc-body {
+      max-height: 360px;
+      opacity: 1;
+      margin-top: 12px;
+    }
+
+    /* Drag & Drop Styles */
+    .dnd-chip {
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dnd-chip:active { cursor: grabbing; transform: scale(1.03); }
+    .dnd-chip.selected-chip {
+      ring: 4px solid #E67E22;
+      border-color: #E67E22 !important;
+      background: #FFF8F1 !important;
+      transform: scale(1.03);
+      box-shadow: 0 6px 18px rgba(230, 126, 34, 0.25);
+    }
+    .dnd-slot.drag-over {
+      background: #FEF9C3 !important;
+      border-color: #E67E22 !important;
+      border-style: solid !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="stage-wrapper">
+    <div id="deck-canvas">
+
+      <!-- TOP-RIGHT MINIMAL PAGE NUMBER ONLY -->
+      <div id="page-num-badge">หน้า 0 / 8</div>
+
+      <!-- MAIN SLIDE VIEWPORT (Height: 1004px) -->
+      <main id="slide-viewport" class="relative flex-1 w-full overflow-hidden">
+
+        <!-- =====================================================
+             SLIDE 0: หน้าปกหัวข้อวิชา + ปุ่มเริ่มเรียน
+        ====================================================== -->
+        <section class="slide active" data-slide="0">
+          <div class="w-full h-full flex items-center justify-between gap-12 px-10 py-6 relative">
+            <!-- Soft Decorative Blobs -->
+            <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-skGreen/10 blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 right-24 w-[440px] h-[440px] rounded-full bg-skOrange/10 blur-3xl pointer-events-none"></div>
+
+            <!-- Left Column: Ultra-Clean Hero Title + Key Highlights + Start CTA -->
+            <div class="w-[54%] flex flex-col justify-center gap-8 z-10 pl-4">
+              <div class="inline-flex items-center gap-3 self-start px-6 py-2.5 rounded-full bg-skGreenBg border-2 border-skGreenBorder text-skGreenDark font-extrabold text-[22px]">
+                <span>วิทยาศาสตร์และเทคโนโลยี</span>
+                <span class="px-3.5 py-0.5 rounded-full bg-skGreen text-white text-[19px]">ม.4</span>
+              </div>
+
+              <div>
+                <h1 class="text-[86px] font-extrabold text-skCharcoal leading-[1.1] tracking-tight m-0">
+                  การออกแบบ<br/>
+                  และ<span class="hl-yellow">เทคโนโลยี</span>
+                </h1>
+                <p class="text-[28px] text-slate-500 font-semibold mt-5 mb-0 leading-relaxed max-w-2xl">
+                  เรียนรู้ระบบเทคโนโลยี วิวัฒนาการ การรู้เท่าทัน และการประยุกต์ใช้ในอนาคตผ่านสื่อ Interactive
+                </p>
+              </div>
+
+              <!-- Minimal Key Pills -->
+              <div class="flex flex-wrap items-center gap-4">
+                <span class="px-5 py-2.5 rounded-2xl bg-white border-2 border-skGreenBorder text-skGreenDark font-extrabold text-[21px] shadow-sm">📘 7 บทเรียนหลัก</span>
+                <span class="px-5 py-2.5 rounded-2xl bg-white border-2 border-skOrangeBorder text-skOrangeDark font-extrabold text-[21px] shadow-sm">⚙️ แบบจำลองโต้ตอบ</span>
+                <span class="px-5 py-2.5 rounded-2xl bg-skYellowBg border-2 border-skYellowBorder text-amber-950 font-extrabold text-[21px] shadow-sm">🎯 แบบทดสอบ 20 ข้อ</span>
+              </div>
+
+              <!-- Clean Primary CTA -->
+              <div class="flex items-center gap-5 pt-2">
+                <button onclick="goToSlide(1)" class="px-14 py-5 rounded-3xl bg-skGreen hover:bg-skGreenDark text-white font-extrabold text-[32px] shadow-[0_8px_0_#1E6B40] active:translate-y-1 transition cursor-pointer flex items-center gap-4">
+                  <span>🚀 เริ่มเรียนเลย</span>
+                  <span class="text-[34px]">→</span>
+                </button>
+                <button onclick="goToSlide(8)" class="px-8 py-5 rounded-3xl bg-white hover:bg-skOrangeBg border-[3px] border-skOrange text-skOrangeDark font-extrabold text-[24px] cursor-pointer transition">
+                  🔒 ทำแบบทดสอบ
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Column: Exciting Futuristic Animated Tech Hub -->
+            <div class="w-[44%] flex items-center justify-center z-10">
+              <div class="w-full max-w-[700px] aspect-square bg-gradient-to-br from-slate-900 via-[#0F2922] to-slate-900 rounded-[44px] border-[4px] border-skGreen shadow-2xl p-6 flex items-center justify-center relative overflow-hidden">
+                <!-- Background Glowing Grid -->
+                <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#4ADE80 1.5px, transparent 1.5px); background-size: 28px 28px;"></div>
+                <svg viewBox="0 0 540 540" class="w-full h-full relative z-10">
+                  <defs>
+                    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#4ADE80" stop-opacity="0.7"/>
+                      <stop offset="65%" stop-color="#2E8B57" stop-opacity="0.18"/>
+                      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="radarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.55"/>
+                      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Ambient Glow -->
+                  <circle cx="270" cy="270" r="225" fill="url(#coreGlow)" class="anim-pulse"/>
+
+                  <!-- Outer Counter-Rotating HUD Rings -->
+                  <circle cx="270" cy="270" r="232" fill="none" stroke="#38BDF8" stroke-width="3" stroke-dasharray="26 14 6 14" opacity="0.65" class="anim-spin-rev"/>
+                  <circle cx="270" cy="270" r="196" fill="none" stroke="#4ADE80" stroke-width="5" stroke-dasharray="60 20 12 20" opacity="0.85" class="anim-spin-slow"/>
+                  <circle cx="270" cy="270" r="154" fill="none" stroke="#F59E0B" stroke-width="3.5" stroke-dasharray="14 12" opacity="0.8" class="anim-spin-rev"/>
+
+                  <!-- Radar Sweep Sector -->
+                  <g class="anim-spin-slow" style="animation-duration: 3.6s;">
+                    <path d="M270 270 L270 74 A196 196 0 0 1 435 165 Z" fill="url(#radarGrad)" opacity="0.55"/>
+                  </g>
+
+                  <!-- Animated Data Streams to Core -->
+                  <line x1="270" y1="75" x2="270" y2="195" stroke="#FB923C" stroke-width="4" class="anim-dash"/>
+                  <line x1="270" y1="345" x2="270" y2="465" stroke="#A78BFA" stroke-width="4" class="anim-dash"/>
+                  <line x1="75" y1="270" x2="195" y2="270" stroke="#38BDF8" stroke-width="4" class="anim-dash"/>
+                  <line x1="345" y1="270" x2="465" y2="270" stroke="#4ADE80" stroke-width="4" class="anim-dash"/>
+
+                  <!-- Central Tech Core -->
+                  <g class="anim-orbit-glow">
+                    <polygon points="270,185 344,228 344,312 270,355 196,312 196,228" fill="#1E293B" stroke="#4ADE80" stroke-width="5"/>
+                    <circle cx="270" cy="270" r="52" fill="none" stroke="#FFF176" stroke-width="7" stroke-dasharray="18 10" class="anim-spin-fast"/>
+                    <circle cx="270" cy="270" r="28" fill="#2E8B57"/>
+                    <text x="270" y="280" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="800">M.4</text>
+                  </g>
+
+                  <!-- 4 Orbiting Floating Tech Nodes -->
+                  <g transform="translate(230, 26)" class="anim-float">
+                    <rect width="80" height="80" rx="22" fill="#E67E22" stroke="#FEF08A" stroke-width="3"/>
+                    <text x="40" y="52" text-anchor="middle" font-size="38">⚙️</text>
+                  </g>
+                  <g transform="translate(26, 230)" class="anim-float" style="animation-delay:0.45s">
+                    <rect width="80" height="80" rx="22" fill="#2563EB" stroke="#BAE6FD" stroke-width="3"/>
+                    <text x="40" y="52" text-anchor="middle" font-size="38">💡</text>
+                  </g>
+                  <g transform="translate(434, 230)" class="anim-float" style="animation-delay:0.9s">
+                    <rect width="80" height="80" rx="22" fill="#0D9488" stroke="#A7F3D0" stroke-width="3"/>
+                    <text x="40" y="52" text-anchor="middle" font-size="38">🤖</text>
+                  </g>
+                  <g transform="translate(230, 434)" class="anim-float" style="animation-delay:1.35s">
+                    <rect width="80" height="80" rx="22" fill="#7C3AED" stroke="#DDD6FE" stroke-width="3"/>
+                    <text x="40" y="52" text-anchor="middle" font-size="38">🚀</text>
+                  </g>
+
+                  <!-- Live Telemetry Pill Inside Hub -->
+                  <rect x="160" y="492" width="220" height="34" rx="17" fill="#0F172A" stroke="#4ADE80" stroke-width="2"/>
+                  <text x="270" y="514" text-anchor="middle" fill="#4ADE80" font-size="16" font-weight="800" class="anim-pulse">● INTERACTIVE LAB READY</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 1: ความเป็นมาของเทคโนโลยี (ภาพจริง + เครื่องย้อนเวลา 6 เรื่อง)
+        ====================================================== -->
+        <section class="slide" data-slide="1">
+          <!-- Title Header -->
+          <div class="flex items-center justify-between gap-6 pr-36">
+            <div class="flex items-center gap-5">
+              <div class="badge-green px-6 py-2.5 text-center shrink-0">
+                <div class="text-[16px] font-semibold leading-none opacity-95">บทที่ 1</div>
+                <div class="text-[26px] font-extrabold leading-tight mt-0.5">วิวัฒนาการ</div>
+              </div>
+              <div>
+                <h1 class="text-[42px] font-extrabold text-skCharcoal leading-tight m-0">
+                  ความเป็นมาของเทคโนโลยี <span class="hl-yellow">ชิ้นงานและวิธีการแก้ปัญหา</span>
+                </h1>
+                <p class="text-[21px] text-slate-500 m-0 mt-1 font-medium">
+                  สิ่งที่มนุษย์สร้างหรือพัฒนาขึ้นเพื่อแก้ปัญหา สนองความต้องการ และเพิ่มความสามารถในการทำงาน
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Body Grid -->
+          <div class="grid grid-cols-12 gap-7 flex-1 my-3 min-h-0">
+            <!-- Left 6 Cols: 4 Eras Selector + Real Photo Example -->
+            <div class="col-span-6 card-green has-pill flex flex-col justify-between min-h-0">
+              <div class="pill-green">วิวัฒนาการของเทคโนโลยี 4 ยุคหลัก (พร้อมภาพตัวอย่างจริง)</div>
+
+              <div class="grid grid-cols-4 gap-3 shrink-0">
+                <button id="era-btn-0" onclick="selectEra(0)" class="py-3 px-2 rounded-2xl border-2 text-center transition cursor-pointer bg-skYellowBg border-skYellowBorder shadow-sm font-extrabold text-[19px] text-slate-800">
+                  1. ยุคหิน
+                </button>
+                <button id="era-btn-1" onclick="selectEra(1)" class="py-3 px-2 rounded-2xl border-2 text-center transition cursor-pointer bg-white border-slate-200 hover:border-skGreen font-extrabold text-[19px] text-slate-700">
+                  2. เกษตรกรรม
+                </button>
+                <button id="era-btn-2" onclick="selectEra(2)" class="py-3 px-2 rounded-2xl border-2 text-center transition cursor-pointer bg-white border-slate-200 hover:border-skGreen font-extrabold text-[19px] text-slate-700">
+                  3. อุตสาหกรรม
+                </button>
+                <button id="era-btn-3" onclick="selectEra(3)" class="py-3 px-2 rounded-2xl border-2 text-center transition cursor-pointer bg-white border-slate-200 hover:border-skGreen font-extrabold text-[19px] text-slate-700">
+                  4. ดิจิทัล & AI
+                </button>
+              </div>
+
+              <!-- Real Photo + Era Details (Strict Fit, Zero Overflow) -->
+              <div class="bg-white rounded-2xl p-4 border-2 border-skGreenBorder flex-1 mt-3.5 flex flex-col justify-between min-h-0 gap-3 overflow-hidden">
+                <div class="w-full flex-1 min-h-0 rounded-2xl overflow-hidden bg-slate-100 border-2 border-slate-200 relative">
+                  <img id="era-photo" src="" alt="ภาพตัวอย่างยุคเทคโนโลยี" class="absolute inset-0 w-full h-full object-cover transition-all duration-300" onerror="this.style.display='none'; document.getElementById('era-photo-fallback').style.display='flex';" />
+                  <div id="era-photo-fallback" class="hidden w-full h-full items-center justify-center bg-skGreenBg text-[84px]">🪨</div>
+                  <span id="era-photo-caption" class="absolute bottom-3 left-3 px-4 py-1.5 rounded-xl bg-slate-900/80 text-white text-[17px] font-bold backdrop-blur-sm"></span>
+                </div>
+
+                <div class="shrink-0">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <h3 id="era-title" class="text-[28px] font-extrabold text-skGreenDark m-0"></h3>
+                    <span id="era-tag" class="px-4 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[18px]"></span>
+                  </div>
+                  <p id="era-desc" class="text-[21px] leading-snug text-slate-700 m-0"></p>
+                  <div class="mt-3 pt-3 border-t-2 border-slate-100 flex items-center gap-3">
+                    <span class="px-3.5 py-1 rounded-xl bg-skYellow text-amber-950 font-extrabold text-[17px] shrink-0">ตัวอย่าง</span>
+                    <span id="era-examples" class="text-[20px] font-bold text-slate-800"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 6 Cols: Evolution Time Machine (6 Topics) -->
+            <div class="col-span-6 card-orange has-pill flex flex-col justify-between min-h-0">
+              <div class="pill-orange">เครื่องย้อนเวลาวิวัฒนาการ (เลือกได้ 6 เรื่อง)</div>
+
+              <!-- 6 Topic Switcher Grid -->
+              <div class="grid grid-cols-3 gap-3">
+                <button id="s1-cat-travel" onclick="setS1Cat('travel')" class="py-2.5 px-3 rounded-2xl font-extrabold text-[19px] cursor-pointer transition bg-skOrange text-white shadow-sm">🚗 การเดินทาง</button>
+                <button id="s1-cat-comm" onclick="setS1Cat('comm')" class="py-2.5 px-3 rounded-2xl font-extrabold text-[19px] cursor-pointer transition bg-white border-2 border-skOrangeBorder text-skOrangeDark hover:bg-orange-50">📡 การสื่อสาร</button>
+                <button id="s1-cat-light" onclick="setS1Cat('light')" class="py-2.5 px-3 rounded-2xl font-extrabold text-[19px] cursor-pointer transition bg-white border-2 border-skOrangeBorder text-skOrangeDark hover:bg-orange-50">💡 แสงสว่าง</button>
+                <button id="s1-cat-comp" onclick="setS1Cat('comp')" class="py-2.5 px-3 rounded-2xl font-extrabold text-[19px] cursor-pointer transition bg-white border-2 border-skOrangeBorder text-skOrangeDark hover:bg-orange-50">💻 การคำนวณ</button>
+                <button id="s1-cat-food" onclick="setS1Cat('food')" class="py-2.5 px-3 rounded-2xl font-extrabold text-[19px] cursor-pointer transition bg-white border-2 border-skOrangeBorder text-skOrangeDark hover:bg-orange-50">❄️ เก็บอาหาร</button>
+                <button id="s1-cat-med" onclick="setS1Cat('med')" class="py-2.5 px-3 rounded-2xl font-extrabold text-[19px] cursor-pointer transition bg-white border-2 border-skOrangeBorder text-skOrangeDark hover:bg-orange-50">🩺 การแพทย์</button>
+              </div>
+
+              <!-- Dynamic SVG Display -->
+              <div class="bg-white rounded-2xl border-2 border-skOrangeBorder p-4 my-3.5 flex-1 min-h-0 flex flex-col items-center justify-between overflow-hidden">
+                <div id="s1-svg-stage" class="w-full flex-1 min-h-0 flex items-center justify-center"></div>
+                <div class="w-full text-center shrink-0 pt-2">
+                  <div id="s1-stage-name" class="text-[28px] font-extrabold text-skCharcoal leading-tight"></div>
+                  <div id="s1-stage-detail" class="text-[20px] text-slate-600 mt-1 leading-snug"></div>
+                </div>
+              </div>
+
+              <!-- Slider + Speed Meter -->
+              <div class="bg-white rounded-2xl p-5 border-2 border-skOrangeBorder space-y-3.5">
+                <div>
+                  <div class="flex justify-between items-center mb-2">
+                    <span class="text-[20px] font-extrabold text-slate-700">เลื่อนดูความก้าวหน้าตามยุคสมัย:</span>
+                    <span id="s1-step-badge" class="px-3.5 py-0.5 rounded-full bg-orange-100 text-orange-800 font-extrabold text-[19px]">ยุคที่ 1 / 5</span>
+                  </div>
+                  <input id="s1-slider" type="range" min="0" max="4" step="1" value="0" class="sk-slider sk-slider-orange" oninput="renderS1Machine()" />
+                </div>
+                <div class="grid grid-cols-2 gap-5 pt-1">
+                  <div>
+                    <div class="flex justify-between text-[18px] font-bold text-slate-600 mb-1">
+                      <span>⚡ ประสิทธิภาพ / ความเร็ว</span>
+                      <span id="s1-speed-txt" class="text-skOrangeDark font-extrabold">15%</span>
+                    </div>
+                    <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden">
+                      <div id="s1-speed-bar" class="h-full bg-skOrange rounded-full transition-all duration-300" style="width: 15%"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[18px] font-bold text-slate-600 mb-1">
+                      <span>🌍 ความสะดวก / การเข้าถึง</span>
+                      <span id="s1-reach-txt" class="text-skGreenDark font-extrabold">10%</span>
+                    </div>
+                    <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden">
+                      <div id="s1-reach-bar" class="h-full bg-skGreen rounded-full transition-all duration-300" style="width: 10%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 2: กระบวนการทำงานของเทคโนโลยี (8 ตัวอย่าง + แจ้งเตือน Feedback + อักษรใหญ่)
+        ====================================================== -->
+        <section class="slide" data-slide="2">
+          <!-- Title + Mode Switch -->
+          <div class="flex items-center justify-between gap-6 pr-36">
+            <div class="flex items-center gap-5">
+              <div class="badge-green px-6 py-2.5 text-center shrink-0">
+                <div class="text-[16px] font-semibold leading-none opacity-95">บทที่ 2</div>
+                <div class="text-[26px] font-extrabold leading-tight mt-0.5">IPOF</div>
+              </div>
+              <div>
+                <h2 class="text-[42px] font-extrabold text-skCharcoal leading-tight m-0">
+                  กระบวนการทำงาน <span class="hl-yellow">Input → Process → Output</span>
+                </h2>
+                <p class="text-[21px] text-slate-500 m-0 mt-1 font-medium">
+                  เปรียบเทียบ 8 เทคโนโลยี ทั้งแบบที่มีและไม่มีข้อมูลย้อนกลับ (Feedback)
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 bg-slate-100 p-2 rounded-2xl border-2 border-slate-200 shrink-0">
+              <button id="s2-mode-learn" onclick="setS2Mode('learn')" class="px-5 py-2.5 rounded-xl font-extrabold text-[20px] cursor-pointer transition bg-skGreen text-white shadow-sm">
+                📘 แผนภาพ 8 ตัวอย่าง
+              </button>
+              <button id="s2-mode-play" onclick="setS2Mode('play')" class="px-5 py-2.5 rounded-xl font-extrabold text-[20px] cursor-pointer transition text-slate-600 hover:text-slate-900">
+                🎯 ทดสอบ IPOF (15 ข้อ)
+              </button>
+            </div>
+          </div>
+
+          <!-- LEARN MODE PANEL -->
+          <div id="s2-learn-panel" class="flex-1 flex flex-col justify-between my-3 min-h-0">
+            <!-- 8 Devices Grid (2 rows x 4 cols) -->
+            <div id="s2-device-grid" class="grid grid-cols-4 gap-3.5"></div>
+
+            <!-- Animated IPO Diagram Row (Larger Font Sizes) -->
+            <div class="grid grid-cols-11 gap-3 items-stretch my-4 flex-1 min-h-0">
+              <div class="col-span-3 card-green has-pill flex flex-col justify-between">
+                <div class="pill-green">1. ตัวป้อน (Input)</div>
+                <div class="text-[56px] text-center my-1" id="ipo-in-icon"></div>
+                <p id="ipo-in-text" class="text-[27px] font-extrabold text-slate-800 text-center leading-snug m-0"></p>
+                <div class="text-[19px] text-skGreenDark bg-white rounded-xl p-3 border border-skGreenBorder text-center font-bold mt-2">
+                  วัตถุดิบ พลังงาน หรือคำสั่งที่ป้อนเข้าระบบ
+                </div>
+              </div>
+
+              <div class="col-span-1 flex items-center justify-center">
+                <svg viewBox="0 0 80 60" class="w-full h-16">
+                  <line x1="6" y1="30" x2="58" y2="30" stroke="#2E8B57" stroke-width="8" stroke-linecap="round" class="anim-dash" />
+                  <polygon points="54,14 76,30 54,46" fill="#2E8B57" />
+                </svg>
+              </div>
+
+              <div class="col-span-3 card-orange has-pill flex flex-col justify-between">
+                <div class="pill-orange">2. กระบวนการ (Process)</div>
+                <div class="text-[56px] text-center my-1" id="ipo-pr-icon"></div>
+                <p id="ipo-pr-text" class="text-[27px] font-extrabold text-slate-800 text-center leading-snug m-0"></p>
+                <div class="text-[19px] text-skOrangeDark bg-white rounded-xl p-3 border border-skOrangeBorder text-center font-bold mt-2">
+                  ขั้นตอนการแปรรูป เปลี่ยนพลังงาน หรือคำนวณ
+                </div>
+              </div>
+
+              <div class="col-span-1 flex items-center justify-center">
+                <svg viewBox="0 0 80 60" class="w-full h-16">
+                  <line x1="6" y1="30" x2="58" y2="30" stroke="#E67E22" stroke-width="8" stroke-linecap="round" class="anim-dash" />
+                  <polygon points="54,14 76,30 54,46" fill="#E67E22" />
+                </svg>
+              </div>
+
+              <div class="col-span-3 card-green has-pill flex flex-col justify-between">
+                <div class="pill-green">3. ผลผลิต (Output)</div>
+                <div class="text-[56px] text-center my-1" id="ipo-out-icon"></div>
+                <p id="ipo-out-text" class="text-[27px] font-extrabold text-slate-800 text-center leading-snug m-0"></p>
+                <div class="text-[19px] text-skGreenDark bg-white rounded-xl p-3 border border-skGreenBorder text-center font-bold mt-2">
+                  ผลลัพธ์สุดท้ายตามเป้าหมายของระบบ
+                </div>
+              </div>
+            </div>
+
+            <!-- DYNAMIC FEEDBACK ALERT BANNER (Has Feedback vs No Feedback) -->
+            <div id="ipo-fb-banner" class="rounded-2xl p-5 border-[3px] flex items-center justify-between gap-6 transition-all duration-300">
+              <div class="flex items-center gap-4">
+                <div id="ipo-fb-icon-box" class="w-16 h-16 rounded-2xl flex items-center justify-center text-[34px] shrink-0">🔄</div>
+                <div>
+                  <div id="ipo-fb-title" class="text-[24px] font-extrabold"></div>
+                  <p id="ipo-fb-text" class="text-[24px] font-bold m-0 mt-0.5 leading-snug"></p>
+                </div>
+              </div>
+              <span id="ipo-fb-badge" class="px-6 py-2.5 rounded-2xl font-extrabold text-[21px] shrink-0"></span>
+            </div>
+          </div>
+
+          <!-- PLAY MODE PANEL -->
+          <div id="s2-play-panel" class="hidden flex-1 flex-col justify-between my-3 min-h-0">
+            <div class="card-white p-8 border-skGreenBorder flex-1 flex flex-col justify-between">
+              <div class="flex items-center justify-between border-b-2 border-slate-100 pb-4">
+                <span id="s2-q-progress" class="px-5 py-1.5 rounded-full bg-skGreenBg border border-skGreenBorder text-skGreenDark font-extrabold text-[22px]">ข้อที่ 1 / 4</span>
+                <span id="s2-q-score" class="px-5 py-1.5 rounded-full bg-skYellowBg border-2 border-skYellowBorder text-amber-900 font-extrabold text-[22px]">คะแนน: 0 / 4</span>
+              </div>
+              <div class="text-center my-6">
+                <div class="text-[22px] font-bold text-slate-500 mb-3">เหตุการณ์ต่อไปนี้จัดอยู่ในองค์ประกอบใดของระบบเทคโนโลยี?</div>
+                <div id="s2-q-prompt" class="text-[36px] font-extrabold text-skCharcoal bg-skGreenBg border-2 border-skGreenBorder rounded-3xl py-8 px-10 inline-block max-w-5xl leading-snug"></div>
+              </div>
+              <div class="grid grid-cols-4 gap-5">
+                <button onclick="answerS2Play('Input')" class="py-5 px-4 rounded-2xl border-2 border-skGreenBorder bg-white hover:bg-skGreenBg font-extrabold text-[25px] text-skGreenDark cursor-pointer transition">📥 Input<br/><span class="text-[19px] font-semibold text-slate-500">ตัวป้อน</span></button>
+                <button onclick="answerS2Play('Process')" class="py-5 px-4 rounded-2xl border-2 border-skOrangeBorder bg-white hover:bg-skOrangeBg font-extrabold text-[25px] text-skOrangeDark cursor-pointer transition">⚙️ Process<br/><span class="text-[19px] font-semibold text-slate-500">กระบวนการ</span></button>
+                <button onclick="answerS2Play('Output')" class="py-5 px-4 rounded-2xl border-2 border-blue-300 bg-white hover:bg-blue-50 font-extrabold text-[25px] text-blue-700 cursor-pointer transition">📤 Output<br/><span class="text-[19px] font-semibold text-slate-500">ผลผลิต</span></button>
+                <button onclick="answerS2Play('Feedback')" class="py-5 px-4 rounded-2xl border-2 border-amber-400 bg-white hover:bg-skYellowBg font-extrabold text-[25px] text-amber-800 cursor-pointer transition">🔄 Feedback<br/><span class="text-[19px] font-semibold text-slate-500">ข้อมูลย้อนกลับ</span></button>
+              </div>
+              <div id="s2-q-feedback" class="min-h-[86px] mt-5 rounded-2xl p-4 flex items-center justify-between bg-slate-50 border-2 border-slate-200"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 3: ระบบทางเทคโนโลยี (3 แบบจำลอง + แผงควบคุมแอนิเมชัน)
+        ====================================================== -->
+        <section class="slide" data-slide="3">
+          <!-- Title Header -->
+          <div class="flex items-center justify-between gap-6 pr-36">
+            <div class="flex items-center gap-5">
+              <div class="badge-green px-6 py-2.5 text-center shrink-0">
+                <div class="text-[16px] font-semibold leading-none opacity-95">บทที่ 3</div>
+                <div class="text-[26px] font-extrabold leading-tight mt-0.5">ระบบ</div>
+              </div>
+              <div>
+                <h2 class="text-[42px] font-extrabold text-skCharcoal leading-tight m-0">
+                  ระบบทางเทคโนโลยี <span class="hl-yellow">3 แบบจำลองเกษตรและชีวิตประจำวัน</span>
+                </h2>
+                <p class="text-[21px] text-slate-500 m-0 mt-1 font-medium">
+                  ทุกส่วนต้องทำงานสัมพันธ์กัน — ทดลองปรับค่าเซ็นเซอร์และจำลองเหตุการณ์ขัดข้องแบบเรียลไทม์
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Simulation Tabs -->
+          <div class="grid grid-cols-3 gap-4 my-2">
+            <button id="s3-tab-0" onclick="selectS3Sim(0)" class="py-3 px-4 rounded-2xl border-2 font-extrabold text-[21px] cursor-pointer transition bg-skGreen text-white border-skGreen shadow-sm">
+              🌾 1. การเกษตร: รดน้ำต้นไม้อัตโนมัติ (Smart Farm)
+            </button>
+            <button id="s3-tab-1" onclick="selectS3Sim(1)" class="py-3 px-4 rounded-2xl border-2 font-extrabold text-[21px] cursor-pointer transition bg-white text-slate-700 border-slate-200 hover:border-skGreen">
+              💡 2. ชีวิตประจำวัน: ไฟส่องสว่างอัตโนมัติ (LDR)
+            </button>
+            <button id="s3-tab-2" onclick="selectS3Sim(2)" class="py-3 px-4 rounded-2xl border-2 font-extrabold text-[21px] cursor-pointer transition bg-white text-slate-700 border-slate-200 hover:border-skGreen">
+              🌬️ 3. ชีวิตประจำวัน: เครื่องฟอกอากาศ PM2.5
+            </button>
+          </div>
+
+          <!-- Body Grid -->
+          <div class="grid grid-cols-12 gap-7 flex-1 min-h-0">
+            <!-- Left 7 Cols: Dynamic Animated SVG Stage -->
+            <div class="col-span-7 card-white has-pill border-skGreenBorder flex flex-col justify-between">
+              <div id="s3-stage-pill" class="pill-green">แบบจำลองที่ 1: ระบบรดน้ำต้นไม้อัตโนมัติ</div>
+              <div id="s3-svg-container" class="flex-1 flex items-center justify-center w-full min-h-0"></div>
+              <div id="s3-log-box" class="mt-2 px-5 py-3.5 rounded-2xl bg-skGreenBg border-2 border-skGreenBorder text-[21px] font-bold text-slate-800"></div>
+            </div>
+
+            <!-- Right 5 Cols: Animated Telemetry Control Panel -->
+            <div class="col-span-5 card-orange has-pill flex flex-col justify-between">
+              <div class="pill-orange">🎛️ แผงควบคุมอัจฉริยะ (Live Telemetry)</div>
+
+              <!-- Live LED + Oscilloscope Status Strip -->
+              <div class="bg-slate-900 rounded-2xl p-4 border-2 border-slate-700 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                  <div id="s3-led" class="w-5 h-5 rounded-full bg-emerald-400 text-emerald-400 anim-led shrink-0"></div>
+                  <div>
+                    <div class="text-[15px] text-slate-400 font-bold uppercase tracking-wider">SYSTEM STATUS</div>
+                    <div id="s3-live-status" class="text-[22px] font-extrabold text-emerald-300">ACTIVE • ทำงานปกติ</div>
+                  </div>
+                </div>
+                <!-- Mini Animated Waveform -->
+                <div class="flex items-end gap-1.5 h-10 px-3 py-1 bg-slate-800 rounded-xl border border-slate-700">
+                  <div class="w-2 h-6 bg-emerald-400 rounded-sm anim-eq" id="s3-wave-1"></div>
+                  <div class="w-2 h-8 bg-sky-400 rounded-sm anim-eq" style="animation-delay:0.15s" id="s3-wave-2"></div>
+                  <div class="w-2 h-5 bg-amber-400 rounded-sm anim-eq" style="animation-delay:0.3s" id="s3-wave-3"></div>
+                  <div class="w-2 h-7 bg-emerald-400 rounded-sm anim-eq" style="animation-delay:0.45s" id="s3-wave-4"></div>
+                  <div class="w-2 h-4 bg-sky-400 rounded-sm anim-eq" style="animation-delay:0.2s" id="s3-wave-5"></div>
+                </div>
+              </div>
+
+              <!-- Sliders -->
+              <div class="bg-white rounded-2xl p-5 border-2 border-skOrangeBorder space-y-4 my-3">
+                <div>
+                  <div class="flex justify-between items-center mb-1.5">
+                    <span id="s3-sl1-label" class="text-[20px] font-extrabold text-slate-800">💧 ความชื้นในดินปัจจุบัน</span>
+                    <span id="s3-sl1-val" class="px-4 py-0.5 rounded-full bg-blue-100 text-blue-800 font-extrabold text-[20px]">30%</span>
+                  </div>
+                  <input id="s3-sl1" type="range" min="0" max="100" step="5" value="30" class="sk-slider" oninput="updateS3Sim()" />
+                </div>
+                <div>
+                  <div class="flex justify-between items-center mb-1.5">
+                    <span id="s3-sl2-label" class="text-[20px] font-extrabold text-slate-800">🎯 เกณฑ์สั่งเปิดปั๊มน้ำ</span>
+                    <span id="s3-sl2-val" class="px-4 py-0.5 rounded-full bg-orange-100 text-orange-800 font-extrabold text-[20px]">50%</span>
+                  </div>
+                  <input id="s3-sl2" type="range" min="20" max="80" step="5" value="50" class="sk-slider sk-slider-orange" oninput="updateS3Sim()" />
+                </div>
+              </div>
+
+              <!-- 4 Fault Buttons -->
+              <div>
+                <div class="text-[20px] font-extrabold text-skCharcoal mb-2.5">⚠️ จำลองชิ้นส่วนชำรุด (กดเพื่อทดสอบ):</div>
+                <div class="grid grid-cols-2 gap-3.5" id="s3-fault-btns"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 4: ระบบที่ซับซ้อน (4 ตัวอย่าง + Domino Effect)
+        ====================================================== -->
+        <section class="slide" data-slide="4">
+          <!-- Title Header -->
+          <div class="flex items-center justify-between gap-6 pr-36">
+            <div class="flex items-center gap-5">
+              <div class="badge-green px-6 py-2.5 text-center shrink-0">
+                <div class="text-[16px] font-semibold leading-none opacity-95">บทที่ 4</div>
+                <div class="text-[26px] font-extrabold leading-tight mt-0.5">ซับซ้อน</div>
+              </div>
+              <div>
+                <h2 class="text-[42px] font-extrabold text-skCharcoal leading-tight m-0">
+                  ระบบที่ซับซ้อน <span class="hl-yellow">4 ตัวอย่างระบบย่อยที่พึ่งพากัน</span>
+                </h2>
+                <p class="text-[21px] text-slate-500 m-0 mt-1 font-medium">
+                  Output ของระบบย่อยหนึ่งเป็น Input ของอีกระบบย่อยหนึ่ง — ทดลองจำลอง Domino Effect ได้ทั้ง 4 ระบบ!
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Complex System Selector Tabs -->
+          <div class="grid grid-cols-4 gap-4 my-2">
+            <button id="s4-sys-0" onclick="selectS4System(0)" class="py-3 px-4 rounded-2xl border-2 font-extrabold text-[21px] cursor-pointer transition bg-skGreen text-white border-skGreen shadow-sm">🚗 1. รถยนต์</button>
+            <button id="s4-sys-1" onclick="selectS4System(1)" class="py-3 px-4 rounded-2xl border-2 font-extrabold text-[21px] cursor-pointer transition bg-white text-slate-700 border-slate-200 hover:border-skGreen">📱 2. สมาร์ทโฟน</button>
+            <button id="s4-sys-2" onclick="selectS4System(2)" class="py-3 px-4 rounded-2xl border-2 font-extrabold text-[21px] cursor-pointer transition bg-white text-slate-700 border-slate-200 hover:border-skGreen">✈️ 3. เครื่องบินโดยสาร</button>
+            <button id="s4-sys-3" onclick="selectS4System(3)" class="py-3 px-4 rounded-2xl border-2 font-extrabold text-[21px] cursor-pointer transition bg-white text-slate-700 border-slate-200 hover:border-skGreen">🏠 4. บ้านอัจฉริยะ</button>
+          </div>
+
+          <!-- Body Grid -->
+          <div class="grid grid-cols-12 gap-7 flex-1 min-h-0">
+            <!-- Left 7 Cols: Animated Blueprint + Domino Buttons -->
+            <div class="col-span-7 card-white has-pill border-skGreenBorder flex flex-col justify-between">
+              <div id="s4-stage-pill" class="pill-green">แผนผังระบบย่อย: รถยนต์</div>
+              <div id="s4-svg-stage" class="flex-1 flex items-center justify-center min-h-0"></div>
+              <div id="s4-fault-bar" class="grid grid-cols-4 gap-3 pt-2"></div>
+            </div>
+
+            <!-- Right 5 Cols: 4 Subsystems (Full-Height Larger Cards) + Domino Analysis -->
+            <div class="col-span-5 flex flex-col justify-between gap-5 min-h-0">
+              <div class="card-green has-pill flex-1 flex flex-col justify-between gap-4 min-h-0">
+                <div class="pill-green">4 ระบบย่อยสำคัญ (คลิกดูรายละเอียด)</div>
+                <div id="s4-sub-grid" class="grid grid-cols-2 gap-4 flex-1"></div>
+                <div class="bg-white rounded-2xl p-5 border-2 border-skGreenBorder shrink-0">
+                  <div id="s4-sub-title" class="text-[26px] font-extrabold text-skGreenDark mb-1.5"></div>
+                  <p id="s4-sub-desc" class="text-[22px] font-semibold text-slate-700 m-0 leading-snug"></p>
+                </div>
+              </div>
+
+              <div class="card-orange has-pill shrink-0">
+                <div class="pill-orange">ผลกระทบลูกโซ่ (Domino Effect)</div>
+                <p id="s4-domino-msg" class="text-[22px] font-extrabold text-slate-800 m-0 leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 5: ความเปลี่ยนแปลงทางเทคโนโลยี (กราฟิก 4 ปัจจัย + ไทม์ไลน์เลือกได้)
+        ====================================================== -->
+        <section class="slide" data-slide="5">
+          <!-- Title Header -->
+          <div class="flex items-center justify-between gap-6 pr-36">
+            <div class="flex items-center gap-5">
+              <div class="badge-green px-6 py-2.5 text-center shrink-0">
+                <div class="text-[16px] font-semibold leading-none opacity-95">บทที่ 5</div>
+                <div class="text-[26px] font-extrabold leading-tight mt-0.5">เปลี่ยนผ่าน</div>
+              </div>
+              <div>
+                <h2 class="text-[42px] font-extrabold text-skCharcoal leading-tight m-0">
+                  ความเปลี่ยนแปลงทางเทคโนโลยี <span class="hl-yellow">4 ปัจจัย & ไทม์ไลน์วิวัฒนาการ</span>
+                </h2>
+                <p class="text-[21px] text-slate-500 m-0 mt-1 font-medium">
+                  คลิกดูภาพกราฟิกอธิบายทั้ง 4 ปัจจัยด้านซ้าย และเลือกเส้นไทม์ไลน์วิวัฒนาการด้านขวา
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Body Grid -->
+          <div class="grid grid-cols-12 gap-7 flex-1 my-3 min-h-0">
+            <!-- Left 5 Cols: 4 Factors with Interactive Graphic Explanation -->
+            <div class="col-span-5 card-green has-pill flex flex-col justify-between min-h-0">
+              <div class="pill-green">4 ปัจจัยขับเคลื่อน (คลิกดูกราฟิกอธิบาย)</div>
+
+              <div class="grid grid-cols-2 gap-3 shrink-0">
+                <button id="s5-fac-0" onclick="selectS5Factor(0)" class="p-3 rounded-2xl border-2 text-left cursor-pointer transition bg-skYellowBg border-skYellowBorder font-extrabold text-[20px] text-slate-800">1. ความต้องการมนุษย์</button>
+                <button id="s5-fac-1" onclick="selectS5Factor(1)" class="p-3 rounded-2xl border-2 text-left cursor-pointer transition bg-white border-slate-200 hover:border-skGreen font-extrabold text-[20px] text-slate-700">2. วิทยาศาสตร์ก้าวหน้า</button>
+                <button id="s5-fac-2" onclick="selectS5Factor(2)" class="p-3 rounded-2xl border-2 text-left cursor-pointer transition bg-white border-slate-200 hover:border-skGreen font-extrabold text-[20px] text-slate-700">3. เศรษฐกิจและสังคม</button>
+                <button id="s5-fac-3" onclick="selectS5Factor(3)" class="p-3 rounded-2xl border-2 text-left cursor-pointer transition bg-white border-slate-200 hover:border-skGreen font-extrabold text-[20px] text-slate-700">4. สิ่งแวดล้อม</button>
+              </div>
+
+              <!-- Dynamic Factor Graphic Card -->
+              <div class="bg-white rounded-2xl p-4 border-2 border-skGreenBorder flex-1 mt-3.5 flex flex-col justify-between min-h-0 gap-3 overflow-hidden">
+                <div id="s5-fac-svg" class="w-full flex-1 min-h-0 flex items-center justify-center bg-skGreenBg/60 rounded-2xl border border-skGreenBorder p-2 overflow-hidden"></div>
+                <div class="shrink-0">
+                  <div id="s5-fac-title" class="text-[28px] font-extrabold text-skGreenDark leading-tight"></div>
+                  <p id="s5-fac-desc" class="text-[22px] font-semibold text-slate-700 m-0 mt-1.5 leading-snug"></p>
+                  <div id="s5-fac-ex" class="mt-3 px-4 py-2.5 rounded-xl bg-skYellowBg border border-skYellowBorder text-[20px] font-extrabold text-amber-950 leading-snug"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 7 Cols: Interactive Timeline Explorer (4 Categories) -->
+            <div class="col-span-7 card-orange has-pill flex flex-col justify-between min-h-0">
+              <div class="pill-orange">⏳ ไทม์ไลน์วิวัฒนาการ (เลือกหมวดและคลิกตามช่วงเวลา)</div>
+
+              <!-- 4 Timeline Categories -->
+              <div class="grid grid-cols-4 gap-3 shrink-0">
+                <button id="s5-cat-music" onclick="setS5Cat('music')" class="py-2.5 px-2 rounded-2xl font-extrabold text-[20px] cursor-pointer transition bg-skOrange text-white shadow-sm">🎵 การฟังเพลง</button>
+                <button id="s5-cat-photo" onclick="setS5Cat('photo')" class="py-2.5 px-2 rounded-2xl font-extrabold text-[20px] cursor-pointer transition bg-white border-2 border-skOrangeBorder text-skOrangeDark hover:bg-orange-50">📷 การถ่ายภาพ</button>
+                <button id="s5-cat-phone" onclick="setS5Cat('phone')" class="py-2.5 px-2 rounded-2xl font-extrabold text-[20px] cursor-pointer transition bg-white border-2 border-skOrangeBorder text-skOrangeDark hover:bg-orange-50">📱 โทรศัพท์</button>
+                <button id="s5-cat-energy" onclick="setS5Cat('energy')" class="py-2.5 px-2 rounded-2xl font-extrabold text-[20px] cursor-pointer transition bg-white border-2 border-skOrangeBorder text-skOrangeDark hover:bg-orange-50">⚡ พลังงาน</button>
+              </div>
+
+              <!-- Interactive Visual Timeline Track + Easy Slider -->
+              <div class="bg-white rounded-2xl border-2 border-skOrangeBorder px-5 py-3 my-3 space-y-2 shrink-0">
+                <div class="relative flex items-center justify-between px-2">
+                  <div class="absolute left-8 right-8 top-[22px] h-2 bg-slate-200 rounded-full"></div>
+                  <div id="s5-tl-progress" class="absolute left-8 top-[22px] h-2 bg-skOrange rounded-full transition-all duration-300" style="width: 0%"></div>
+                  <div id="s5-tl-nodes" class="relative z-10 w-full flex items-start justify-between"></div>
+                </div>
+                <div class="pt-0.5 flex items-center gap-4">
+                  <span class="text-[19px] font-extrabold text-skOrangeDark shrink-0">เลื่อนดูยุคสมัย:</span>
+                  <input id="s5-tl-slider" type="range" min="0" max="4" step="1" value="0" class="sk-slider sk-slider-orange flex-1" oninput="selectS5Era(Number(this.value))" />
+                </div>
+              </div>
+
+              <!-- Era Visual + What / Pros / Cons + Compact Metrics -->
+              <div class="bg-white rounded-2xl border-2 border-skOrangeBorder p-4 flex-1 min-h-0 grid grid-cols-12 gap-4 items-stretch overflow-hidden">
+                <!-- Left 4 Cols: Icon + Mini Metrics -->
+                <div class="col-span-4 flex flex-col justify-between gap-2.5 min-h-0">
+                  <div id="s5-svg-stage" class="w-full flex-1 min-h-0 flex items-center justify-center bg-slate-50 rounded-2xl border border-slate-200 p-2 overflow-hidden"></div>
+                  <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-2 shrink-0">
+                    <div>
+                      <div class="flex justify-between text-[17px] font-bold text-slate-700"><span>🎒 พกพา/สะดวก</span><span id="s5-m1-val" class="text-skGreenDark font-extrabold">20%</span></div>
+                      <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mt-0.5"><div id="s5-m1-bar" class="h-full bg-skGreen rounded-full transition-all duration-300"></div></div>
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-[17px] font-bold text-slate-700"><span>✨ ประสิทธิภาพ</span><span id="s5-m2-val" class="text-blue-700 font-extrabold">40%</span></div>
+                      <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mt-0.5"><div id="s5-m2-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300"></div></div>
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-[17px] font-bold text-slate-700"><span>🌱 ยั่งยืน/เข้าถึง</span><span id="s5-m3-val" class="text-skOrangeDark font-extrabold">10%</span></div>
+                      <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mt-0.5"><div id="s5-m3-bar" class="h-full bg-skOrange rounded-full transition-all duration-300"></div></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right 8 Cols: Title + คืออะไร + ข้อดี + ข้อเสีย -->
+                <div class="col-span-8 flex flex-col justify-between min-h-0 gap-2.5">
+                  <div class="flex items-center justify-between gap-2 shrink-0">
+                    <h3 id="s5-era-title" class="text-[28px] font-extrabold text-skCharcoal m-0 leading-tight"></h3>
+                    <span id="s5-era-badge" class="px-3.5 py-1 rounded-full bg-skYellow text-amber-950 font-extrabold text-[18px] shrink-0"></span>
+                  </div>
+
+                  <div class="bg-slate-50 rounded-xl px-4 py-3 border border-slate-200 flex-1 flex flex-col justify-center">
+                    <div class="text-[19px] font-extrabold text-slate-500">📌 คืออะไร?</div>
+                    <p id="s5-era-desc" class="text-[21.5px] font-bold text-slate-800 m-0 mt-1 leading-snug"></p>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3 flex-1">
+                    <div class="bg-emerald-50 rounded-xl px-4 py-3 border border-skGreenBorder flex flex-col justify-center">
+                      <div class="text-[19px] font-extrabold text-skGreenDark">✅ ข้อดี</div>
+                      <p id="s5-era-pro" class="text-[20.5px] font-bold text-slate-800 m-0 mt-1 leading-snug"></p>
+                    </div>
+                    <div class="bg-rose-50 rounded-xl px-4 py-3 border border-rose-200 flex flex-col justify-center">
+                      <div class="text-[19px] font-extrabold text-rose-700">⚠️ ข้อเสีย</div>
+                      <p id="s5-era-con" class="text-[20.5px] font-bold text-slate-800 m-0 mt-1 leading-snug"></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 6: การรู้เท่าทันเทคโนโลยี (Accordion 4 เสาหลัก + Fact-Check 5 เคสมีตัวหลอก)
+        ====================================================== -->
+        <section class="slide" data-slide="6">
+          <!-- Title Header -->
+          <div class="flex items-center justify-between gap-6 pr-36">
+            <div class="flex items-center gap-5">
+              <div class="badge-green px-6 py-2.5 text-center shrink-0">
+                <div class="text-[16px] font-semibold leading-none opacity-95">บทที่ 6</div>
+                <div class="text-[26px] font-extrabold leading-tight mt-0.5">รู้เท่าทัน</div>
+              </div>
+              <div>
+                <h2 class="text-[42px] font-extrabold text-skCharcoal leading-tight m-0">
+                  การรู้เท่าทันเทคโนโลยีในอนาคต <span class="hl-yellow">ใช้เป็น + คิดวิเคราะห์เป็น</span>
+                </h2>
+                <p class="text-[21px] text-slate-500 m-0 mt-1 font-medium">
+                  คลิกเปิดดูภาพตัวอย่างใน 4 เสาหลักด้านซ้าย และฝึกจับพิรุธ (ระวังตัวเลือกหลอก!) ใน Fact-Check Lab ด้านขวา
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Body Grid -->
+          <div class="grid grid-cols-12 gap-7 flex-1 my-3 min-h-0">
+            <!-- Left 5 Cols: Accordion 4 Pillars with Visual Examples -->
+            <div class="col-span-5 card-green has-pill flex flex-col justify-between">
+              <div class="pill-green">4 เสาหลักการรู้เท่าทัน (คลิกเปิดดูภาพตัวอย่าง)</div>
+              <div id="s6-accordion" class="space-y-3.5 flex-1 flex flex-col justify-between"></div>
+            </div>
+
+            <!-- Right 7 Cols: Fact-Check Lab (5 Cases + Decoy Options) -->
+            <div class="col-span-7 card-orange has-pill flex flex-col justify-between">
+              <div class="pill-orange">🔍 Fact-Check Lab (5 เคส • ระวังตัวเลือกหลอก!)</div>
+
+              <!-- 5 Case Selector -->
+              <div class="grid grid-cols-5 gap-2.5">
+                <button id="s6-case-0" onclick="selectS6Case(0)" class="py-2.5 px-2 rounded-2xl border-2 font-extrabold text-[17px] cursor-pointer transition bg-skOrange text-white border-skOrange">🎭 Deepfake</button>
+                <button id="s6-case-1" onclick="selectS6Case(1)" class="py-2.5 px-2 rounded-2xl border-2 font-extrabold text-[17px] cursor-pointer transition bg-white text-slate-700 border-skOrangeBorder">📦 SMS พัสดุ</button>
+                <button id="s6-case-2" onclick="selectS6Case(2)" class="py-2.5 px-2 rounded-2xl border-2 font-extrabold text-[17px] cursor-pointer transition bg-white text-slate-700 border-skOrangeBorder">🍋 ข่าวสุขภาพ</button>
+                <button id="s6-case-3" onclick="selectS6Case(3)" class="py-2.5 px-2 rounded-2xl border-2 font-extrabold text-[17px] cursor-pointer transition bg-white text-slate-700 border-skOrangeBorder">🗣️ เสียง AI ยืมเงิน</button>
+                <button id="s6-case-4" onclick="selectS6Case(4)" class="py-2.5 px-2 rounded-2xl border-2 font-extrabold text-[17px] cursor-pointer transition bg-white text-slate-700 border-skOrangeBorder">🎁 แอปดูดเงิน</button>
+              </div>
+
+              <!-- Phone Simulator + Clues with Decoys -->
+              <div class="grid grid-cols-12 gap-5 my-3 flex-1 min-h-0">
+                <!-- Phone SVG -->
+                <div class="col-span-5 bg-slate-900 rounded-3xl p-4 border-4 border-slate-700 flex flex-col items-center justify-between relative overflow-hidden">
+                  <div class="w-24 h-2.5 bg-slate-700 rounded-full mb-2"></div>
+                  <div id="s6-phone-svg" class="w-full flex-1 flex items-center justify-center"></div>
+                  <div id="s6-laser" class="absolute left-3 right-3 top-10 h-1 bg-emerald-400/80 shadow-[0_0_12px_#34D399] anim-scan-y pointer-events-none"></div>
+                  <div id="s6-shield-overlay" class="hidden absolute inset-0 bg-emerald-950/92 flex-col items-center justify-center text-center p-4 z-20">
+                    <div class="text-[64px] anim-float">🛡️</div>
+                    <div class="text-[26px] font-extrabold text-emerald-300 mt-2">จับพิรุธครบ 3 จุด!</div>
+                    <div class="text-[18px] text-white mt-1">ไม่หลงกลตัวเลือกหลอก</div>
+                  </div>
+                </div>
+
+                <!-- 5 Options (3 Real Red Flags + 2 Decoys) -->
+                <div class="col-span-7 flex flex-col justify-between gap-2.5">
+                  <div class="bg-white rounded-2xl p-3.5 border-2 border-skOrangeBorder">
+                    <div class="flex items-center justify-between mb-0.5">
+                      <span id="s6-case-title" class="text-[20px] font-extrabold text-skCharcoal"></span>
+                      <span id="s6-found-count" class="px-3 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold text-[17px]">พบ 0 / 3 จุด</span>
+                    </div>
+                    <p id="s6-case-desc" class="text-[17.5px] text-slate-600 m-0 leading-snug"></p>
+                  </div>
+
+                  <div id="s6-clues-list" class="space-y-2 flex-1 flex flex-col justify-center"></div>
+
+                  <div id="s6-advice-box" class="rounded-2xl p-3.5 border-2 bg-skYellowBg border-skYellowBorder text-[18px] font-bold text-slate-800"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 7: การปรับใช้กับวิชาชีพ (8 อาชีพ • ดั้งเดิม vs ปัจจุบัน vs อนาคต)
+        ====================================================== -->
+        <section class="slide" data-slide="7">
+          <!-- Title Header -->
+          <div class="flex items-center justify-between gap-6 pr-36">
+            <div class="flex items-center gap-5">
+              <div class="badge-green px-6 py-2.5 text-center shrink-0">
+                <div class="text-[16px] font-semibold leading-none opacity-95">บทที่ 7</div>
+                <div class="text-[26px] font-extrabold leading-tight mt-0.5">วิชาชีพ</div>
+              </div>
+              <div>
+                <h2 class="text-[42px] font-extrabold text-skCharcoal leading-tight m-0">
+                  การนำเทคโนโลยีมาปรับใช้กับวิชาชีพ <span class="hl-yellow">8 อาชีพ × 3 ยุคสมัย</span>
+                </h2>
+                <p class="text-[21px] text-slate-500 m-0 mt-1 font-medium">
+                  เปรียบเทียบการทำงานแบบ “เมื่อก่อน (ดั้งเดิม)” → “ยุคใหม่ (ปัจจุบัน)” → “อนาคต (Future)”
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8 Career Buttons (2 rows x 4 cols) -->
+          <div id="s7-job-grid" class="grid grid-cols-4 gap-3 my-2"></div>
+
+          <!-- Main Body -->
+          <div class="grid grid-cols-12 gap-7 flex-1 min-h-0">
+            <!-- Left 6 Cols: 3-Era Switch + Animated SVG -->
+            <div class="col-span-6 card-white has-pill border-skGreenBorder flex flex-col justify-between">
+              <div id="s7-scene-pill" class="pill-green">ภาพจำลองการทำงาน</div>
+
+              <!-- 3-Era Mode Switch -->
+              <div class="grid grid-cols-3 gap-3 mb-3">
+                <button id="s7-mode-before" onclick="setS7Mode('before')" class="py-2.5 px-2 rounded-2xl border-2 font-extrabold text-[19px] cursor-pointer transition bg-white text-slate-600 border-slate-200">
+                  ⏳ เมื่อก่อน (ดั้งเดิม)
+                </button>
+                <button id="s7-mode-after" onclick="setS7Mode('after')" class="py-2.5 px-2 rounded-2xl border-2 font-extrabold text-[19px] cursor-pointer transition bg-skGreen text-white border-skGreen shadow-sm">
+                  🚀 ยุคใหม่ (ปัจจุบัน)
+                </button>
+                <button id="s7-mode-future" onclick="setS7Mode('future')" class="py-2.5 px-2 rounded-2xl border-2 font-extrabold text-[19px] cursor-pointer transition bg-white text-skPurple border-skPurpleBorder">
+                  🌌 อนาคต (Future)
+                </button>
+              </div>
+
+              <!-- Animated SVG Stage -->
+              <div id="s7-svg-stage" class="flex-1 bg-slate-50 rounded-2xl border-2 border-slate-200 flex items-center justify-center p-3 min-h-0"></div>
+            </div>
+
+            <!-- Right 6 Cols: Full-Height Larger Analysis & Efficiency Gauges -->
+            <div class="col-span-6 card-orange has-pill flex flex-col justify-between gap-4 min-h-0">
+              <div class="pill-orange">วิเคราะห์การยกระดับวิชาชีพด้วยเทคโนโลยี</div>
+
+              <div class="flex-1 flex flex-col justify-between gap-3.5">
+                <div class="bg-white rounded-2xl p-5 border-2 border-skOrangeBorder flex-1 flex flex-col justify-center">
+                  <div class="text-[22px] font-extrabold text-rose-700 mb-1">⏳ เมื่อก่อน (ดั้งเดิม)</div>
+                  <p id="s7-desc-before" class="text-[23px] font-semibold text-slate-700 m-0 leading-snug"></p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border-2 border-skGreenBorder flex-1 flex flex-col justify-center">
+                  <div class="text-[22px] font-extrabold text-skGreenDark mb-1">🚀 ยุคใหม่ (ปัจจุบัน)</div>
+                  <p id="s7-desc-after" class="text-[23px] text-slate-800 font-bold m-0 leading-snug"></p>
+                </div>
+                <div class="bg-skPurpleBg rounded-2xl p-5 border-2 border-skPurpleBorder flex-1 flex flex-col justify-center">
+                  <div class="text-[22px] font-extrabold text-skPurple mb-1">🌌 อนาคต (Future Tech)</div>
+                  <p id="s7-desc-future" class="text-[23px] text-slate-800 font-bold m-0 leading-snug"></p>
+                </div>
+              </div>
+
+              <!-- 3 Larger Efficiency Gauges -->
+              <div class="bg-white rounded-2xl p-5 border-2 border-skOrangeBorder space-y-3.5 shrink-0">
+                <div class="text-[23px] font-extrabold text-slate-800">📊 ประสิทธิภาพยุคที่เลือก: <span id="s7-mode-label" class="text-skGreenDark">ยุคใหม่ (ปัจจุบัน)</span></div>
+                <div class="grid grid-cols-3 gap-5">
+                  <div>
+                    <div class="flex justify-between text-[21px] font-extrabold text-slate-700 mb-1.5"><span>⚡ ความเร็ว</span><span id="s7-g1-txt" class="text-skGreenDark">90%</span></div>
+                    <div class="w-full h-5 bg-slate-200 rounded-full overflow-hidden"><div id="s7-g1-bar" class="h-full bg-skGreen rounded-full transition-all duration-300"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[21px] font-extrabold text-slate-700 mb-1.5"><span>🎯 แม่นยำ</span><span id="s7-g2-txt" class="text-blue-700">92%</span></div>
+                    <div class="w-full h-5 bg-slate-200 rounded-full overflow-hidden"><div id="s7-g2-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[21px] font-extrabold text-slate-700 mb-1.5"><span>💰 ทุ่นแรง</span><span id="s7-g3-txt" class="text-skOrangeDark">85%</span></div>
+                    <div class="w-full h-5 bg-slate-200 rounded-full overflow-hidden"><div id="s7-g3-bar" class="h-full bg-skOrange rounded-full transition-all duration-300"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 8: โหมดโฟกัสข้อสอบ 20 ข้อ (รหัส krugof + ง่าย 5 / ยาก 10 / ลากวาง 5)
+        ====================================================== -->
+        <section class="slide" data-slide="8">
+          <!-- PASSCODE GATE (Before starting the 20-question exam) -->
+          <div id="quiz-lock-screen" class="w-full h-full flex items-center justify-center">
+            <div id="quiz-lock-card" class="w-full max-w-[820px] bg-white rounded-[36px] border-[3px] border-skGreenBorder shadow-2xl p-12 text-center flex flex-col items-center gap-6">
+              <div class="w-24 h-24 rounded-3xl bg-skGreenBg border-2 border-skGreenBorder flex items-center justify-center text-[52px]">🔐</div>
+              <div>
+                <h2 class="text-[44px] font-extrabold text-skCharcoal m-0">ยืนยันรหัสก่อนเริ่มทำแบบทดสอบ</h2>
+                <p class="text-[22px] text-slate-500 font-semibold mt-2 mb-0">
+                  แบบทดสอบวัดความเข้าใจ 20 ข้อ (ง่าย 5 ข้อ • ยาก 10 ข้อ • ลากวาง 5 ข้อ)<br/>
+                  กรุณากรอกรหัสผ่านจากคุณครูเพื่อปลดล็อกข้อสอบ
+                </p>
+              </div>
+              <div class="w-full max-w-md flex flex-col gap-3">
+                <input id="quiz-pass-input" type="password" placeholder="กรอกรหัสผ่าน..." class="w-full text-center text-[28px] font-extrabold tracking-widest py-4 px-6 rounded-2xl border-[3px] border-slate-300 focus:border-skGreen outline-none" onkeydown="if(event.key==='Enter') unlockQuiz()" />
+                <div id="quiz-pass-err" class="hidden text-rose-600 font-extrabold text-[20px]">❌ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</div>
+              </div>
+              <button onclick="unlockQuiz()" class="px-12 py-4 rounded-2xl bg-skGreen hover:bg-skGreenDark text-white font-extrabold text-[26px] shadow-[0_6px_0_#1E6B40] cursor-pointer transition">
+                🔓 ปลดล็อกและเริ่มทำแบบทดสอบ
+              </button>
+            </div>
+          </div>
+
+          <!-- ACTIVE EXAM CONTAINER (Hidden until unlocked) -->
+          <div id="quiz-main-wrapper" class="hidden w-full h-full flex-col justify-between">
+            <!-- Slim Top Progress Bar -->
+            <div class="w-full max-w-[1520px] mx-auto flex flex-col gap-2.5 pr-32">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3.5">
+                  <span class="px-5 py-1.5 rounded-full bg-skCharcoal text-white font-extrabold text-[19px]">🎯 โหมดโฟกัสข้อสอบ (20 ข้อ)</span>
+                  <span id="quiz-diff-badge" class="px-4 py-1.5 rounded-full font-extrabold text-[19px]">ระดับง่าย</span>
+                  <span id="quiz-topic-tag" class="px-4 py-1.5 rounded-full bg-skGreenBg border border-skGreenBorder text-skGreenDark font-extrabold text-[19px]"></span>
+                </div>
+                <span id="quiz-counter-badge" class="px-5 py-1.5 rounded-full bg-skYellowBg border-2 border-skYellowBorder text-amber-950 font-extrabold text-[21px]">ข้อ 1 / 20</span>
+              </div>
+              <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="quiz-progress-bar" class="h-full bg-skGreen rounded-full transition-all duration-300" style="width: 5%"></div>
+              </div>
+            </div>
+
+            <!-- MCQ ACTIVE BOX (Q1–Q15) -->
+            <div id="quiz-mcq-box" class="w-full max-w-[1520px] mx-auto flex-1 my-4 flex flex-col justify-between bg-white rounded-3xl border-[3px] border-skGreenBorder shadow-lg p-8 min-h-0">
+              <div id="quiz-q-text" class="text-[30px] font-extrabold text-skCharcoal leading-snug"></div>
+              <div id="quiz-options-grid" class="grid grid-cols-2 gap-5 my-4"></div>
+              <div id="quiz-explain-bar" class="min-h-[120px] rounded-2xl p-5 border-2 bg-slate-50 border-slate-200 flex items-center justify-between gap-6">
+                <div id="quiz-explain-text" class="text-[21px] font-semibold text-slate-500 leading-snug"></div>
+                <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-8 py-4 rounded-2xl bg-skGreen hover:bg-skGreenDark text-white font-extrabold text-[22px] cursor-pointer shrink-0 shadow-md transition">ข้อถัดไป →</button>
+              </div>
+            </div>
+
+            <!-- DRAG & DROP ACTIVE BOX (Q16–Q20) -->
+            <div id="quiz-dnd-box" class="hidden w-full max-w-[1520px] mx-auto flex-1 my-4 flex-col justify-between bg-white rounded-3xl border-[3px] border-skOrangeBorder shadow-lg p-8 min-h-0">
+              <div>
+                <div id="dnd-q-title" class="text-[29px] font-extrabold text-skCharcoal leading-snug"></div>
+                <div class="text-[19px] text-slate-500 font-semibold mt-1">💡 ลากป้ายคำตอบด้านซ้ายไปวางในช่องด้านขวา (หรือคลิกที่ป้ายแล้วคลิกที่ช่องเพื่อวางก็ได้)</div>
+              </div>
+
+              <div class="grid grid-cols-12 gap-7 my-4 flex-1 items-center min-h-0">
+                <!-- Left: Draggable Chips -->
+                <div class="col-span-5 bg-slate-50 rounded-2xl p-5 border-2 border-slate-200 h-full flex flex-col justify-between">
+                  <div class="text-[20px] font-extrabold text-slate-700 mb-2">🏷️ ป้ายคำตอบ (ลากหรือคลิกเลือก):</div>
+                  <div id="dnd-chips-pool" class="space-y-3 flex-1 flex flex-col justify-center"></div>
+                </div>
+                <!-- Right: Drop Slots -->
+                <div class="col-span-7 bg-skOrangeBg/50 rounded-2xl p-5 border-2 border-skOrangeBorder h-full flex flex-col justify-between">
+                  <div class="text-[20px] font-extrabold text-skOrangeDark mb-2">📥 ช่องเป้าหมาย (วางให้ตรงคู่):</div>
+                  <div id="dnd-slots-pool" class="space-y-3 flex-1 flex flex-col justify-center"></div>
+                </div>
+              </div>
+
+              <!-- Check & Next Bar -->
+              <div id="dnd-explain-bar" class="min-h-[104px] rounded-2xl p-4 border-2 bg-slate-50 border-slate-200 flex items-center justify-between gap-6">
+                <div id="dnd-explain-text" class="text-[21px] font-semibold text-slate-500 leading-snug">วางคำตอบให้ครบทั้ง 4 ช่อง แล้วกดปุ่ม “ตรวจคำตอบ”</div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <button id="dnd-reset-btn" onclick="resetCurrentDnd()" class="px-6 py-3.5 rounded-2xl border-2 border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-extrabold text-[20px] cursor-pointer">↺ ล้างช่อง</button>
+                  <button id="dnd-check-btn" onclick="checkDndAnswer()" class="px-8 py-3.5 rounded-2xl bg-skOrange hover:bg-skOrangeDark text-white font-extrabold text-[22px] cursor-pointer shadow-md">✓ ตรวจคำตอบ</button>
+                  <button id="dnd-next-btn" onclick="nextQuizQuestion()" class="hidden px-8 py-3.5 rounded-2xl bg-skGreen hover:bg-skGreenDark text-white font-extrabold text-[22px] cursor-pointer shadow-md">ข้อถัดไป →</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- FINAL SUMMARY SCREEN -->
+            <div id="quiz-summary-box" class="hidden w-full max-w-[1520px] mx-auto flex-1 my-4 bg-white rounded-3xl border-[3px] border-skGreenBorder shadow-lg p-10 flex-col items-center justify-between text-center">
+              <div>
+                <div id="sum-emoji" class="text-[76px] leading-none mb-2">🏆</div>
+                <h2 class="text-[44px] font-extrabold text-skCharcoal m-0">สรุปผลการทดสอบทั้ง 20 ข้อ</h2>
+                <div id="sum-level" class="inline-block mt-3 px-6 py-2 rounded-full bg-skYellowBg border-2 border-skYellowBorder text-amber-950 font-extrabold text-[24px]"></div>
+              </div>
+
+              <div class="grid grid-cols-4 gap-5 w-full max-w-5xl my-4">
+                <div class="card-green p-5">
+                  <div class="text-[19px] font-bold text-slate-500">คะแนนรวม</div>
+                  <div id="sum-score" class="text-[48px] font-extrabold text-skGreenDark leading-tight">0 / 20</div>
+                </div>
+                <div class="card-white p-5 border-emerald-300">
+                  <div class="text-[19px] font-bold text-slate-500">ปรนัยง่าย (5)</div>
+                  <div id="sum-easy" class="text-[44px] font-extrabold text-emerald-600 leading-tight">0 / 5</div>
+                </div>
+                <div class="card-orange p-5">
+                  <div class="text-[19px] font-bold text-slate-500">ปรนัยยาก (10)</div>
+                  <div id="sum-hard" class="text-[44px] font-extrabold text-skOrange leading-tight">0 / 10</div>
+                </div>
+                <div class="card-white p-5 border-purple-300 bg-skPurpleBg">
+                  <div class="text-[19px] font-bold text-slate-500">ลากวาง (5)</div>
+                  <div id="sum-dnd" class="text-[44px] font-extrabold text-skPurple leading-tight">0 / 5</div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-5">
+                <button onclick="openReviewModal()" class="px-8 py-4 rounded-2xl border-2 border-skGreen bg-skGreenBg hover:bg-emerald-100 text-skGreenDark font-extrabold text-[22px] cursor-pointer transition">
+                  📋 ดูสรุปเฉลยทั้งหมด 20 ข้อ
+                </button>
+                <button onclick="restartQuiz()" class="px-8 py-4 rounded-2xl bg-skGreen hover:bg-skGreenDark text-white font-extrabold text-[22px] cursor-pointer shadow-md transition">
+                  🔄 ทำแบบทดสอบใหม่อีกครั้ง
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- REVIEW ALL 20 ANSWERS OVERLAY -->
+          <div id="quiz-review-modal" class="hidden absolute inset-0 bg-slate-900/75 z-50 p-10 flex items-center justify-center">
+            <div class="bg-white rounded-3xl border-4 border-skGreen w-full max-w-[1600px] h-full flex flex-col overflow-hidden shadow-2xl">
+              <div class="px-8 py-5 bg-skGreenBg border-b-2 border-skGreenBorder flex items-center justify-between shrink-0">
+                <h3 class="text-[28px] font-extrabold text-skGreenDark m-0">📋 สรุปเฉลยละเอียดครบทั้ง 20 ข้อ</h3>
+                <button onclick="closeReviewModal()" class="px-6 py-2.5 rounded-xl bg-skCharcoal text-white font-extrabold text-[20px] cursor-pointer hover:bg-slate-700">✕ ปิดหน้าต่าง</button>
+              </div>
+              <div id="quiz-review-list" class="p-8 overflow-y-auto space-y-4 flex-1"></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- BOTTOM NAVIGATION BAR (Height: 76px) -->
+      <footer id="bottom-nav" class="h-[76px] px-11 border-t-2 border-skGreenBorder/70 bg-white flex items-center justify-between shrink-0">
+        <button id="btn-prev" onclick="prevSlide()" class="px-7 py-2.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-skGreenBg hover:border-skGreen text-slate-700 font-extrabold text-[20px] flex items-center gap-2 disabled:opacity-35 transition cursor-pointer">
+          ← ก่อนหน้า
+        </button>
+
+        <div class="flex items-center gap-4">
+          <div id="dots-container" class="flex items-center gap-2.5" role="tablist" aria-label="เลือกหน้าสไลด์"></div>
+          <span id="slide-counter" class="px-4 py-1 rounded-full bg-skGreenBg text-skGreenDark font-extrabold text-[19px] border-2 border-skGreenBorder">0 / 8</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button id="btn-next" onclick="nextSlide()" class="px-7 py-2.5 rounded-2xl border-2 border-skGreen bg-skGreen hover:bg-skGreenDark text-white font-extrabold text-[20px] flex items-center gap-2 disabled:opacity-35 transition cursor-pointer">
+            ถัดไป →
+          </button>
+          <button onclick="toggleFullscreen()" title="ขยายเต็มหน้าจอ" aria-label="ขยายเต็มหน้าจอ" class="w-12 h-12 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition cursor-pointer">
+            <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+              <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+            </svg>
+          </button>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT ENGINE
+  ========================================================== -->
+  <script>
+    // =========================================================
+    // 1. BORDERLESS FULL HD 1920x1080 AUTO-SCALING
+    // =========================================================
+    const LOGICAL_W = 1920, LOGICAL_H = 1080;
+    const deckCanvas = document.getElementById('deck-canvas');
+    const stageWrapper = document.getElementById('stage-wrapper');
+
+    function fitDeckToScreen() {
+      const vw = stageWrapper.clientWidth || window.innerWidth;
+      const vh = stageWrapper.clientHeight || window.innerHeight;
+      const scale = Math.min(vw / LOGICAL_W, vh / LOGICAL_H);
+      deckCanvas.style.transform = `scale(${scale})`;
+    }
+    new ResizeObserver(fitDeckToScreen).observe(stageWrapper);
+    window.addEventListener('resize', fitDeckToScreen);
+
+    // =========================================================
+    // 2. SLIDE NAVIGATION (SLIDES 0 TO 8 -> 9 SLIDES TOTAL)
+    // =========================================================
+    const totalSlides = 9; // index 0..8
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const dotsContainer = document.getElementById('dots-container');
+    const slideCounter = document.getElementById('slide-counter');
+    const pageNumBadge = document.getElementById('page-num-badge');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+
+    for (let i = 0; i < totalSlides; i++) {
+      const dot = document.createElement('button');
+      dot.setAttribute('aria-label', `ไปที่หน้า ${i}`);
+      dot.onclick = () => goToSlide(i);
+      dotsContainer.appendChild(dot);
+    }
+
+    function updateSlideUI() {
+      slides.forEach((s, idx) => s.classList.toggle('active', idx === currentSlide));
+      const dots = dotsContainer.querySelectorAll('button');
+      dots.forEach((d, idx) => {
+        d.className = idx === currentSlide
+          ? 'w-9 h-3.5 rounded-full bg-skOrange transition-all duration-200 cursor-pointer'
+          : 'w-3.5 h-3.5 rounded-full bg-slate-300 hover:bg-slate-400 transition-all duration-200 cursor-pointer';
+      });
+      slideCounter.textContent = `${currentSlide} / 8`;
+      pageNumBadge.textContent = `หน้า ${currentSlide} / 8`;
+      btnPrev.disabled = currentSlide === 0;
+      btnNext.disabled = currentSlide === totalSlides - 1;
+    }
+
+    function goToSlide(idx) { if (idx >= 0 && idx < totalSlides) { currentSlide = idx; updateSlideUI(); } }
+    function nextSlide() { if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1); }
+    function prevSlide() { if (currentSlide > 0) goToSlide(currentSlide - 1); }
+    function toggleFullscreen() {
+      try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (e) {}
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (currentSlide === 8 && quizUnlocked && !quizFinished) {
+        if (quizIdx < 15) {
+          if (['1','2','3','4'].includes(e.key) && !quizAnswered) { e.preventDefault(); selectQuizOption(Number(e.key) - 1); }
+          else if (e.key === 'Enter' && quizAnswered) { e.preventDefault(); nextQuizQuestion(); }
+        }
+        return;
+      }
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+    });
+
+    // =========================================================
+    // 3. SLIDE 1: 4 ERAS (REAL PHOTOS) + 6-TOPIC TIME MACHINE
+    // =========================================================
+    const erasData = [
+      {
+        title: '1. ยุคหิน (Stone Age)', tag: 'แก้ปัญหาความอยู่รอด',
+        desc: 'มนุษย์นำหินและวัสดุธรรมชาติมากะเทาะเป็นเครื่องมือล่าสัตว์ ป้องกันตัว และรู้จักการก่อไฟเพื่อปรุงอาหาร',
+        examples: 'ขวานหินกะเทาะ, หอกปลายแหลม, การก่อไฟ, เครื่องปั้นดินเผา',
+        photo: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80',
+        caption: 'ภาพตัวอย่าง: เครื่องมือหินและวิถีชีวิตยุคโบราณ', fallback: '🪨🔥'
+      },
+      {
+        title: '2. ยุคเกษตรกรรม (Agricultural Age)', tag: 'ผลิตอาหารให้เพียงพอ',
+        desc: 'มนุษย์เริ่มตั้งหลักแหล่งเป็นชุมชน พัฒนาเครื่องมือและระบบชลประทานเพื่อให้เพาะปลูกได้ผลผลิตสูงขึ้น',
+        examples: 'คันไถ, ระบบชลประทาน, กังหันวิดน้ำ, เครื่องมือเก็บเกี่ยว',
+        photo: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80',
+        caption: 'ภาพตัวอย่าง: พื้นที่เกษตรกรรมและการจัดการน้ำ', fallback: '🌾🚜'
+      },
+      {
+        title: '3. ยุคอุตสาหกรรม (Industrial Age)', tag: 'ผลิตจำนวนมากและรวดเร็ว',
+        desc: 'การประดิษฐ์เครื่องจักรไอน้ำและไฟฟ้าทำให้เกิดโรงงานอุตสาหกรรม รถไฟ และรถยนต์ ช่วยทุ่นแรงมหาศาล',
+        examples: 'เครื่องจักรไอน้ำ, เครื่องทอผ้า, รถไฟ, รถยนต์, สายพานการผลิต',
+        photo: 'https://images.unsplash.com/photo-1513828583688-c52646db42da?auto=format&fit=crop&w=900&q=80',
+        caption: 'ภาพตัวอย่าง: เครื่องจักรและโรงงานอุตสาหกรรม', fallback: '🏭⚙️'
+      },
+      {
+        title: '4. ยุคสารสนเทศและดิจิทัล (Digital & AI)', tag: 'เชื่อมต่อข้อมูลไร้พรมแดน',
+        desc: 'ยุคแห่งอินเทอร์เน็ต สมาร์ทโฟน ข้อมูลขนาดใหญ่ (Big Data) หุ่นยนต์อัตโนมัติ และปัญญาประดิษฐ์ (AI)',
+        examples: 'อินเทอร์เน็ต 5G, สมาร์ทโฟน, ปัญญาประดิษฐ์ (AI), หุ่นยนต์, IoT',
+        photo: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80',
+        caption: 'ภาพตัวอย่าง: แผงวงจรไมโครชิปและเทคโนโลยีดิจิทัล', fallback: '💻🤖'
+      }
+    ];
+
+    function selectEra(idx) {
+      const d = erasData[idx];
+      const img = document.getElementById('era-photo');
+      const fb = document.getElementById('era-photo-fallback');
+      img.style.display = 'block';
+      fb.style.display = 'none';
+      img.src = d.photo;
+      fb.textContent = d.fallback;
+      document.getElementById('era-photo-caption').textContent = d.caption;
+      document.getElementById('era-title').textContent = d.title;
+      document.getElementById('era-tag').textContent = d.tag;
+      document.getElementById('era-desc').textContent = d.desc;
+      document.getElementById('era-examples').textContent = d.examples;
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`era-btn-${i}`).className = i === idx
+          ? 'py-3 px-2 rounded-2xl border-2 text-center transition cursor-pointer bg-skYellowBg border-skYellowBorder shadow-sm font-extrabold text-[19px] text-slate-900'
+          : 'py-3 px-2 rounded-2xl border-2 text-center transition cursor-pointer bg-white border-slate-200 hover:border-skGreen font-extrabold text-[19px] text-slate-700';
+      }
+    }
+
+    let s1Cat = 'travel';
+    const s1MachineData = {
+      travel: [
+        { name: 'ยุค 1: เดินเท้า', detail: 'อาศัยแรงกาย เดินทางได้ระยะสั้นและใช้เวลามาก', speed: 10, reach: 10, icon: '🚶' },
+        { name: 'ยุค 2: เกวียนและสัตว์พาหนะ', detail: 'ใช้ล้อและแรงสัตว์ บรรทุกของได้มากขึ้น', speed: 26, reach: 28, icon: '🐎' },
+        { name: 'ยุค 3: รถไฟไอน้ำ', detail: 'ขนส่งผู้คนและสินค้าข้ามเมืองได้ครั้งละจำนวนมาก', speed: 55, reach: 60, icon: '🚂' },
+        { name: 'ยุค 4: รถยนต์น้ำมัน', detail: 'เดินทางส่วนบุคคลได้อย่างอิสระและรวดเร็ว', speed: 80, reach: 82, icon: '🚗' },
+        { name: 'ยุค 5: รถยนต์ไฟฟ้าไร้คนขับ (EV)', detail: 'พลังงานสะอาด ไร้มลพิษ ขับเคลื่อนอัตโนมัติด้วย AI', speed: 98, reach: 96, icon: '⚡🚘' }
+      ],
+      comm: [
+        { name: 'ยุค 1: สัญญาณควัน / นกพิราบ', detail: 'ส่งข่าวได้จำกัดและขึ้นอยู่กับสภาพอากาศ', speed: 10, reach: 15, icon: '🕊️' },
+        { name: 'ยุค 2: จดหมายไปรษณีย์', detail: 'ส่งรายละเอียดได้ครบ แต่ต้องรอหลายวัน', speed: 28, reach: 45, icon: '✉️' },
+        { name: 'ยุค 3: โทรเลข / โทรศัพท์บ้าน', detail: 'สื่อสารเสียงข้ามเมืองได้ทันทีผ่านสายสัญญาณ', speed: 62, reach: 68, icon: '☎️' },
+        { name: 'ยุค 4: โทรศัพท์มือถือยุคแรก', detail: 'พกพาโทรและส่ง SMS ได้ทุกที่ผ่านคลื่นไร้สาย', speed: 82, reach: 86, icon: '📟' },
+        { name: 'ยุค 5: สมาร์ทโฟน 5G & ดาวเทียม', detail: 'วิดีโอคอลและรับส่งข้อมูลข้ามโลกแบบเรียลไทม์', speed: 99, reach: 100, icon: '📱🌐' }
+      ],
+      light: [
+        { name: 'ยุค 1: กองไฟและคบเพลิง', detail: 'ให้แสงสว่างและความอบอุ่น แต่มีควันและดับง่าย', speed: 12, reach: 15, icon: '🔥' },
+        { name: 'ยุค 2: เทียนไขและตะเกียงน้ำมัน', detail: 'พกพาในบ้านได้สะดวกขึ้น แต่แสงยังสลัว', speed: 30, reach: 35, icon: '🕯️' },
+        { name: 'ยุค 3: หลอดไส้ไฟฟ้า (เอดิสัน)', detail: 'สว่างชัดเจนด้วยไฟฟ้า แต่กินไฟและร้อนมาก', speed: 60, reach: 70, icon: '💡' },
+        { name: 'ยุค 4: หลอดฟลูออเรสเซนต์', detail: 'ประหยัดไฟกว่าหลอดไส้และให้แสงขาวนวลตา', speed: 80, reach: 85, icon: '🔦' },
+        { name: 'ยุค 5: หลอด LED อัจฉริยะ (Smart LED)', detail: 'ประหยัดไฟสูงสุด ปรับสีและสั่งเปิด-ปิดผ่านมือถือได้', speed: 98, reach: 99, icon: '✨📱' }
+      ],
+      comp: [
+        { name: 'ยุค 1: ลูกคิด (Abacus)', detail: 'ช่วยบวกลบคูณหารได้เร็วขึ้นด้วยมือมนุษย์', speed: 15, reach: 20, icon: '🧮' },
+        { name: 'ยุค 2: เครื่องคิดเลขกลไก', detail: 'ใช้เฟืองกลไกคำนวณตัวเลขได้แม่นยำขึ้น', speed: 32, reach: 35, icon: '⚙️' },
+        { name: 'ยุค 3: คอมพิวเตอร์ยุคแรก (ENIAC)', detail: 'คำนวณเร็วมากแต่มีขนาดใหญ่เท่าห้องเรียนทั้งห้อง', speed: 55, reach: 30, icon: '🗄️' },
+        { name: 'ยุค 4: คอมพิวเตอร์ส่วนบุคคล (PC)', detail: 'ขนาดตั้งโต๊ะ ใช้งานแพร่หลายทั้งบ้านและโรงเรียน', speed: 82, reach: 85, icon: '🖥️' },
+        { name: 'ยุค 5: AI & ควอนตัมคอมพิวเตอร์', detail: 'ประมวลผลข้อมูลมหาศาลและเรียนรู้แก้ปัญหาได้เอง', speed: 100, reach: 98, icon: '🧠⚡' }
+      ],
+      food: [
+        { name: 'ยุค 1: ตากแห้ง / หมักเกลือ', detail: 'ถนอมอาหารตามธรรมชาติ เก็บได้นานแต่รสชาติเปลี่ยน', speed: 18, reach: 25, icon: '🧂' },
+        { name: 'ยุค 2: ตู้เก็บน้ำแข็งโบราณ', detail: 'ใช้ก้อนน้ำแข็งธรรมชาติแช่เย็นอาหารสด', speed: 35, reach: 40, icon: '🧊' },
+        { name: 'ยุค 3: ตู้เย็นไฟฟ้ายุคแรก', detail: 'ทำความเย็นต่อเนื่องด้วยคอมเพรสเซอร์ไฟฟ้า', speed: 65, reach: 72, icon: '🚪' },
+        { name: 'ยุค 4: ตู้เย็นระบบอินเวอร์เตอร์', detail: 'ประหยัดพลังงาน ควบคุมความเย็นแยกช่องได้แม่นยำ', speed: 85, reach: 90, icon: '❄️' },
+        { name: 'ยุค 5: ตู้เย็นอัจฉริยะ IoT', detail: 'มีกล้องส่องของข้างในและแจ้งเตือนอาหารใกล้หมดอายุผ่านแอป', speed: 97, reach: 98, icon: '❄️📱' }
+      ],
+      med: [
+        { name: 'ยุค 1: สมุนไพรพื้นบ้าน', detail: 'รักษาตามภูมิปัญญาดั้งเดิมและประสบการณ์บอกต่อ', speed: 20, reach: 25, icon: '🌿' },
+        { name: 'ยุค 2: หูฟังแพทย์และวัคซีน', detail: 'ตรวจฟังเสียงหัวใจและป้องกันโรคระบาดร้ายแรงได้', speed: 45, reach: 55, icon: '🩺' },
+        { name: 'ยุค 3: เครื่องเอกซเรย์และยาปฏิชีวนะ', detail: 'มองเห็นกระดูกภายในร่างกายและรักษาการติดเชื้อได้', speed: 70, reach: 75, icon: '🩻' },
+        { name: 'ยุค 4: เครื่อง MRI และผ่าตัดส่องกล้อง', detail: 'แผลผ่าตัดเล็กลง ฟื้นตัวไว วินิจฉัยได้ละเอียดสูง', speed: 88, reach: 86, icon: '🏥' },
+        { name: 'ยุค 5: หุ่นยนต์ผ่าตัด & AI วินิจฉัยโรค', detail: 'แม่นยำระดับมิลลิเมตร ตรวจคัดกรองโรคได้รวดเร็ว', speed: 99, reach: 96, icon: '🤖🧬' }
+      ]
+    };
+
+    function setS1Cat(cat) {
+      s1Cat = cat;
+      ['travel','comm','light','comp','food','med'].forEach(k => {
+        document.getElementById(`s1-cat-${k}`).className = k === cat
+          ? 'py-2.5 px-3 rounded-2xl font-extrabold text-[19px] cursor-pointer transition bg-skOrange text-white shadow-sm'
+          : 'py-2.5 px-3 rounded-2xl font-extrabold text-[19px] cursor-pointer transition bg-white border-2 border-skOrangeBorder text-skOrangeDark hover:bg-orange-50';
+      });
+      renderS1Machine();
+    }
+
+    function renderS1Machine() {
+      const idx = Number(document.getElementById('s1-slider').value);
+      const item = s1MachineData[s1Cat][idx];
+      document.getElementById('s1-svg-stage').innerHTML = `
+        <div class="w-60 h-60 max-h-full aspect-square rounded-full bg-skOrangeBg border-4 border-skOrangeBorder flex items-center justify-center text-[118px] leading-none shadow-inner anim-float">${item.icon}</div>
+      `;
+      document.getElementById('s1-stage-name').textContent = item.name;
+      document.getElementById('s1-stage-detail').textContent = item.detail;
+      document.getElementById('s1-step-badge').textContent = `ยุคที่ ${idx + 1} / 5`;
+      document.getElementById('s1-speed-txt').textContent = `${item.speed}%`;
+      document.getElementById('s1-speed-bar').style.width = `${item.speed}%`;
+      document.getElementById('s1-reach-txt').textContent = `${item.reach}%`;
+      document.getElementById('s1-reach-bar').style.width = `${item.reach}%`;
+    }
+
+    // =========================================================
+    // 4. SLIDE 2: 8 DEVICES (WITH & WITHOUT FEEDBACK)
+    // =========================================================
+    const s2Devices = [
+      {
+        name: '🍚 หม้อหุงข้าวไฟฟ้า', hasFb: true,
+        inIcon: '🌾💧⚡', inText: 'ข้าวสาร, น้ำสะอาด, ไฟฟ้า และกดปุ่มหุง',
+        prIcon: '🔥🌡️', prText: 'แผ่นความร้อนต้มน้ำจนเดือดและซึมเข้าเมล็ดข้าว',
+        outIcon: '🍚✨', outText: 'ข้าวสวยที่สุกนุ่มพร้อมรับประทาน',
+        fbText: 'เทอร์โมสตัทตรวจจับว่าน้ำแห้งและอุณหภูมิสูงขึ้น → สั่งตัดไฟเข้าโหมด “อุ่น” อัตโนมัติ'
+      },
+      {
+        name: '❄️ เครื่องปรับอากาศ', hasFb: true,
+        inIcon: '⚡📱🌬️', inText: 'ไฟฟ้า, อากาศร้อนในห้อง และอุณหภูมิที่ตั้ง (25°C)',
+        prIcon: '❄️🔄', prText: 'คอมเพรสเซอร์ดูดซับความร้อนและเป่าลมเย็นกลับเข้าห้อง',
+        outIcon: '🧊😌', outText: 'อากาศภายในห้องเย็นสบายตามที่ตั้งไว้',
+        fbText: 'เซ็นเซอร์วัดอุณหภูมิห้องครบ 25°C → สั่งตัดคอมเพรสเซอร์เพื่อประหยัดไฟ'
+      },
+      {
+        name: '🧺 เครื่องซักผ้าอัตโนมัติ', hasFb: true,
+        inIcon: '👕🧼💧', inText: 'ผ้าเปื้อน, น้ำยาซักผ้า, น้ำ, ไฟฟ้า และโปรแกรมซัก',
+        prIcon: '🌀🫧', prText: 'มอเตอร์หมุนถังปั่นซัก ล้างน้ำสะอาด และปั่นหมาด',
+        outIcon: '✨👔', outText: 'เสื้อผ้าสะอาดและหมาดพร้อมนำไปตาก',
+        fbText: 'เซ็นเซอร์วัดระดับน้ำและน้ำหนักผ้า → หยุดเติมน้ำอัตโนมัติเมื่อได้ระดับพอดี'
+      },
+      {
+        name: '🫖 กาต้มน้ำไฟฟ้า', hasFb: true,
+        inIcon: '💧⚡🔘', inText: 'น้ำเปล่า, พลังงานไฟฟ้า และการกดสวิตช์เปิด',
+        prIcon: '🔥💨', prText: 'ขดลวดความร้อนเปลี่ยนไฟฟ้าเป็นความร้อนต้มน้ำ',
+        outIcon: '☕♨️', outText: 'น้ำร้อนเดือด 100°C พร้อมชงเครื่องดื่ม',
+        fbText: 'ไอน้ำเดือดดันแผ่นโลหะไบเมทัล → สั่งดีดสวิตช์ตัดไฟอัตโนมัติทันที'
+      },
+      {
+        name: '🌀 พัดลมตั้งโต๊ะธรรมดา', hasFb: false,
+        inIcon: '⚡🔘', inText: 'พลังงานไฟฟ้า และการกดปุ่มเลือกระดับความแรง (1-3)',
+        prIcon: '⚙️🔄', prText: 'มอเตอร์ไฟฟ้าหมุนแกนและใบพัดเพื่อพัดพาอากาศ',
+        outIcon: '🌬️😌', outText: 'กระแสลมช่วยระบายความร้อน',
+        fbText: 'ไม่มีเซ็นเซอร์วัดอุณหภูมิห้อง! พัดลมจะหมุนไปเรื่อย ๆ ตามเบอร์ที่กดจนกว่าคนจะเดินมาปิดเอง'
+      },
+      {
+        name: '✂️ กรรไกรตัดกระดาษ', hasFb: false,
+        inIcon: '📄✋', inText: 'แผ่นกระดาษ และแรงบีบจากนิ้วมือมนุษย์',
+        prIcon: '⚔️📐', prText: 'ใบมีดสองด้านเคลื่อนที่สวนกันเกิดแรงเฉือน',
+        outIcon: '✂️📄', outText: 'กระดาษที่ถูกตัดขาดตามแนวต้องการ',
+        fbText: 'เป็นเทคโนโลยีอย่างง่าย ไม่มีเซ็นเซอร์หรือวงจรตรวจสอบผลลัพธ์กลับมาปรับการทำงานด้วยตัวเอง'
+      },
+      {
+        name: '🍞 เครื่องปิ้งขนมปังตั้งเวลา', hasFb: false,
+        inIcon: '🍞⚡⏱️', inText: 'แผ่นขนมปัง, ไฟฟ้า และการหมุนตั้งเวลา',
+        prIcon: '🔥🍞', prText: 'ลวดความร้อนแผ่รังสีความร้อนอบแผ่นขนมปังตามเวลา',
+        outIcon: '🥐✨', outText: 'ขนมปังปิ้งกรอบที่เด้งขึ้นมา',
+        fbText: 'ทำงานแบบระบบเปิด (Open-loop) นับแค่เวลา ไม่ได้วัดความเกรียมจริงของขนมปัง (อาจไหม้ได้ถ้าตั้งนานไป)'
+      },
+      {
+        name: '🧊 ตู้เย็นอัจฉริยะ', hasFb: true,
+        inIcon: '🥬⚡🌡️', inText: 'อาหารสด, พลังงานไฟฟ้า และค่าความเย็นที่ตั้ง',
+        prIcon: '❄️⚙️', prText: 'สารทำความเย็นหมุนเวียนดูดความร้อนออกจากตู้',
+        outIcon: '🥗❄️', outText: 'อาหารสดใหม่ เก็บรักษาได้ยาวนาน',
+        fbText: 'เทอร์โมสตัทวัดความเย็นภายในตู้ตลอดเวลา → สั่งเปิด-ปิดคอมเพรสเซอร์เพื่อคงอุณหภูมิ'
+      }
+    ];
+
+    function selectS2Device(idx) {
+      const d = s2Devices[idx];
+      document.getElementById('ipo-in-icon').textContent = d.inIcon;
+      document.getElementById('ipo-in-text').textContent = d.inText;
+      document.getElementById('ipo-pr-icon').textContent = d.prIcon;
+      document.getElementById('ipo-pr-text').textContent = d.prText;
+      document.getElementById('ipo-out-icon').textContent = d.outIcon;
+      document.getElementById('ipo-out-text').textContent = d.outText;
+
+      const banner = document.getElementById('ipo-fb-banner');
+      const iconBox = document.getElementById('ipo-fb-icon-box');
+      const title = document.getElementById('ipo-fb-title');
+      const text = document.getElementById('ipo-fb-text');
+      const badge = document.getElementById('ipo-fb-badge');
+
+      if (d.hasFb) {
+        banner.className = 'rounded-2xl p-5 border-[3px] bg-skYellowBg border-skYellowBorder flex items-center justify-between gap-6 transition-all';
+        iconBox.className = 'w-16 h-16 rounded-2xl bg-skYellow border-2 border-skYellowBorder flex items-center justify-center text-[34px] shrink-0';
+        iconBox.textContent = '🔄';
+        title.className = 'text-[23px] font-extrabold text-amber-950';
+        title.textContent = '✅ อุปกรณ์นี้มีข้อมูลย้อนกลับ (Feedback • Closed-loop System)';
+        text.className = 'text-[23px] font-bold text-slate-800 m-0 mt-0.5 leading-snug';
+        text.textContent = d.fbText;
+        badge.className = 'px-6 py-2.5 rounded-2xl bg-skGreen text-white font-extrabold text-[20px] shrink-0 shadow-sm';
+        badge.textContent = '🔔 มี Feedback';
+      } else {
+        banner.className = 'rounded-2xl p-5 border-[3px] bg-rose-50 border-rose-400 flex items-center justify-between gap-6 transition-all';
+        iconBox.className = 'w-16 h-16 rounded-2xl bg-rose-200 border-2 border-rose-400 flex items-center justify-center text-[34px] shrink-0';
+        iconBox.textContent = '🚫';
+        title.className = 'text-[23px] font-extrabold text-rose-800';
+        title.textContent = '⚠️ แจ้งเตือน: อุปกรณ์นี้ “ไม่มี” ข้อมูลย้อนกลับ (Open-loop System)';
+        text.className = 'text-[23px] font-bold text-rose-950 m-0 mt-0.5 leading-snug';
+        text.textContent = d.fbText;
+        badge.className = 'px-6 py-2.5 rounded-2xl bg-rose-600 text-white font-extrabold text-[20px] shrink-0 shadow-sm';
+        badge.textContent = '⚠️ ไม่มี Feedback';
+      }
+
+      document.getElementById('s2-device-grid').innerHTML = s2Devices.map((dev, i) => `
+        <button onclick="selectS2Device(${i})" class="py-2.5 px-3 rounded-2xl border-2 font-extrabold text-[19px] cursor-pointer transition flex items-center justify-between ${i === idx ? 'bg-skYellowBg border-skYellowBorder text-amber-950 shadow-sm ring-2 ring-amber-300/60' : 'bg-white border-slate-200 text-slate-700 hover:border-skGreen'}">
+          <span>${dev.name}</span>
+          <span class="text-[14px] px-2 py-0.5 rounded-full ${dev.hasFb ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${dev.hasFb ? 'มี FB' : 'ไม่มี FB'}</span>
+        </button>
+      `).join('');
+    }
+
+    function setS2Mode(mode) {
+      const isLearn = mode === 'learn';
+      document.getElementById('s2-learn-panel').classList.toggle('hidden', !isLearn);
+      document.getElementById('s2-learn-panel').classList.toggle('flex', isLearn);
+      document.getElementById('s2-play-panel').classList.toggle('hidden', isLearn);
+      document.getElementById('s2-play-panel').classList.toggle('flex', !isLearn);
+      document.getElementById('s2-mode-learn').className = isLearn
+        ? 'px-5 py-2.5 rounded-xl font-extrabold text-[20px] cursor-pointer transition bg-skGreen text-white shadow-sm'
+        : 'px-5 py-2.5 rounded-xl font-extrabold text-[20px] cursor-pointer transition text-slate-600 hover:text-slate-900';
+      document.getElementById('s2-mode-play').className = !isLearn
+        ? 'px-5 py-2.5 rounded-xl font-extrabold text-[20px] cursor-pointer transition bg-skGreen text-white shadow-sm'
+        : 'px-5 py-2.5 rounded-xl font-extrabold text-[20px] cursor-pointer transition text-slate-600 hover:text-slate-900';
+      if (!isLearn) loadS2PlayQ();
+    }
+
+    const s2PlayQuestions = [
+      { prompt: '“เซ็นเซอร์ตรวจจับว่าอุณหภูมิน้ำเดือดถึง 100°C แล้ว จึงสั่งตัดไฟกาต้มน้ำทันที”', ans: 'Feedback', exp: 'การตรวจจับผลลัพธ์แล้วส่งสัญญาณกลับมาควบคุมระบบ คือ ข้อมูลย้อนกลับ (Feedback)' },
+      { prompt: '“ใบมีดในเครื่องปั่นหมุนด้วยความเร็วสูงเพื่อบดผลไม้และน้ำแข็งให้ละเอียด”', ans: 'Process', exp: 'ขั้นตอนการแปรรูปหรือบดผสมวัตถุดิบ คือ กระบวนการ (Process)' },
+      { prompt: '“กระดาษเอกสารที่พิมพ์ข้อความและรูปภาพเรียบร้อยออกมาจากเครื่องพิมพ์”', ans: 'Output', exp: 'ผลลัพธ์สุดท้ายตามเป้าหมายของเครื่องพิมพ์ คือ ผลผลิต (Output)' },
+      { prompt: '“เมล็ดกาแฟ น้ำสะอาด และพลังงานไฟฟ้าที่ใส่เข้าไปในเครื่องชงกาแฟ”', ans: 'Input', exp: 'วัตถุดิบและพลังงานที่ป้อนเข้าสู่ระบบเพื่อให้เริ่มทำงาน คือ ตัวป้อน (Input)' },
+      { prompt: '“เทอร์โมสตัทในหม้อหุงข้าวตรวจพบว่าน้ำแห้งแล้ว จึงสลับจากโหมดหุงเป็นโหมดอุ่น”', ans: 'Feedback', exp: 'การตรวจสอบอุณหภูมิเพื่อปรับเปลี่ยนโหมดการทำงานอัตโนมัติ คือ Feedback' },
+      { prompt: '“อากาศที่เย็นสบายอุณหภูมิ 25°C ที่เป่าออกมาจากเครื่องปรับอากาศ”', ans: 'Output', exp: 'อากาศเย็นคือผลลัพธ์สุดท้ายที่ผู้ใช้ต้องการจากเครื่องปรับอากาศ (Output)' },
+      { prompt: '“การกดปุ่มเลือกโปรแกรมซักผ้าและใส่ผงซักฟอกลงในเครื่องซักผ้า”', ans: 'Input', exp: 'คำสั่งจากผู้ใช้และวัตถุดิบที่ใส่เข้าระบบ คือ ตัวป้อน (Input)' },
+      { prompt: '“หลอดไมโครเวฟปล่อยคลื่นความถี่สูงทำให้น้ำในอาหารสั่นสะเทือนจนเกิดความร้อน”', ans: 'Process', exp: 'ขั้นตอนการเปลี่ยนพลังงานไฟฟ้าเป็นคลื่นและความร้อนเพื่ออุ่นอาหาร คือ Process' },
+      { prompt: '“เซ็นเซอร์วัดฝุ่น PM2.5 พบว่าอากาศสะอาดแล้ว จึงสั่งลดรอบพัดลมเครื่องฟอกอากาศ”', ans: 'Feedback', exp: 'การวัดคุณภาพผลลัพธ์แล้วส่งกลับมาปรับรอบพัดลม คือ Feedback' },
+      { prompt: '“เสียงเพลงที่ดังออกมาจากลำโพงบลูทูธ”', ans: 'Output', exp: 'เสียงเพลงคือผลผลิตสุดท้ายของระบบลำโพง (Output)' },
+      { prompt: '“แสงอาทิตย์ที่ตกกระทบลงบนแผงโซลาร์เซลล์บนหลังคาบ้าน”', ans: 'Input', exp: 'พลังงานแสงอาทิตย์ที่ป้อนเข้าสู่ระบบผลิตไฟฟ้า คือ ตัวป้อน (Input)' },
+      { prompt: '“เซลล์แสงอาทิตย์เปลี่ยนพลังงานแสงให้กลายเป็นกระแสไฟฟ้ากระแสตรง”', ans: 'Process', exp: 'การแปลงรูปพลังงานภายในแผงโซลาร์เซลล์ คือ กระบวนการ (Process)' },
+      { prompt: '“เซ็นเซอร์วัดระดับน้ำในถังชักโครกสั่งปิดวาล์วน้ำเมื่อน้ำเต็มระดับที่กำหนด”', ans: 'Feedback', exp: 'ลูกลอยตรวจวัดระดับน้ำแล้วส่งผลย้อนกลับไปปิดวาล์ว คือ Feedback' },
+      { prompt: '“เสื้อผ้าที่ซักสะอาดและปั่นหมาดเรียบร้อยพร้อมนำไปตาก”', ans: 'Output', exp: 'เสื้อผ้าที่สะอาดคือผลผลิตตามเป้าหมายของเครื่องซักผ้า (Output)' },
+      { prompt: '“การสแกนลายนิ้วมือและป้อนรหัสผ่านที่ประตูอัจฉริยะ”', ans: 'Input', exp: 'ข้อมูลชีวมิติและรหัสผ่านที่ป้อนให้ระบบตรวจสอบ คือ ตัวป้อน (Input)' }
+    ];
+    let s2PlayIdx = 0, s2PlayScore = 0, s2PlayAnswered = false;
+    function loadS2PlayQ() {
+      s2PlayAnswered = false;
+      const total = s2PlayQuestions.length;
+      const q = s2PlayQuestions[s2PlayIdx];
+      document.getElementById('s2-q-progress').textContent = `ข้อที่ ${s2PlayIdx + 1} / ${total}`;
+      document.getElementById('s2-q-score').textContent = `คะแนน: ${s2PlayScore} / ${total}`;
+      document.getElementById('s2-q-prompt').textContent = q.prompt;
+      const fb = document.getElementById('s2-q-feedback');
+      fb.className = 'min-h-[86px] mt-5 rounded-2xl p-4 flex items-center justify-between bg-slate-50 border-2 border-slate-200';
+      fb.innerHTML = `<span class="text-[21px] font-semibold text-slate-500">เลือกคำตอบด้านบนเพื่อตรวจผลทันที (ทั้งหมด 15 ข้อ)</span>`;
+    }
+    function answerS2Play(choice) {
+      if (s2PlayAnswered) return;
+      s2PlayAnswered = true;
+      const total = s2PlayQuestions.length;
+      const q = s2PlayQuestions[s2PlayIdx];
+      const ok = choice === q.ans;
+      if (ok) s2PlayScore++;
+      document.getElementById('s2-q-score').textContent = `คะแนน: ${s2PlayScore} / ${total}`;
+      const fb = document.getElementById('s2-q-feedback');
+      fb.className = ok ? 'min-h-[86px] mt-5 rounded-2xl p-4 flex items-center justify-between bg-emerald-50 border-2 border-skGreen' : 'min-h-[86px] mt-5 rounded-2xl p-4 flex items-center justify-between bg-rose-50 border-2 border-rose-400';
+      fb.innerHTML = `<span class="text-[21px] font-bold ${ok ? 'text-skGreenDark' : 'text-rose-700'}">${ok ? '✅ ถูกต้อง! ' : '❌ เฉลย: ' + q.ans + ' — '}${q.exp}</span><button onclick="nextS2Play()" class="px-6 py-2.5 rounded-xl bg-skGreen text-white font-extrabold text-[20px] cursor-pointer ml-4 shrink-0">${s2PlayIdx < total - 1 ? 'ข้อถัดไป →' : 'เล่นใหม่ 🔄'}</button>`;
+    }
+    function nextS2Play() { if (s2PlayIdx < s2PlayQuestions.length - 1) s2PlayIdx++; else { s2PlayIdx = 0; s2PlayScore = 0; } loadS2PlayQ(); }
+
+    // =========================================================
+    // 5. SLIDE 3: 3 INTERACTIVE SIMULATIONS (AGRI + DAILY LIFE)
+    // =========================================================
+    let s3SimIdx = 0;
+    let s3Fault = 'none';
+
+    const s3Configs = [
+      {
+        pill: 'แบบจำลองที่ 1 (การเกษตร): ระบบรดน้ำต้นไม้อัตโนมัติ Smart Farm',
+        sl1Label: '💧 ความชื้นในดินปัจจุบัน', sl2Label: '🎯 เกณฑ์สั่งเปิดปั๊ม (ต่ำกว่า)',
+        sl1Init: 30, sl2Init: 50, unit: '%',
+        faults: [
+          { id: 'none', label: '✅ ทำงานปกติ' },
+          { id: 'sensor', label: '📡 เซ็นเซอร์เสีย' },
+          { id: 'part', label: '💥 ท่อน้ำแตก' },
+          { id: 'power', label: '🔌 ไฟฟ้าดับ' }
+        ]
+      },
+      {
+        pill: 'แบบจำลองที่ 2 (ชีวิตประจำวัน): ระบบไฟหน้าบ้านอัตโนมัติ (เซ็นเซอร์แสง LDR)',
+        sl1Label: '☀️ ความสว่างภายนอก', sl2Label: '🌙 เกณฑ์เปิดไฟ (มืดกว่า)',
+        sl1Init: 25, sl2Init: 45, unit: ' Lux',
+        faults: [
+          { id: 'none', label: '✅ ทำงานปกติ' },
+          { id: 'sensor', label: '👁️ เซ็นเซอร์ LDR เสีย' },
+          { id: 'part', label: '💡 หลอดไฟขาด' },
+          { id: 'power', label: '🔌 ไฟฟ้าดับ' }
+        ]
+      },
+      {
+        pill: 'แบบจำลองที่ 3 (ชีวิตประจำวัน): เครื่องฟอกอากาศอัตโนมัติวัดฝุ่น PM2.5',
+        sl1Label: '🌫️ ค่าฝุ่น PM2.5 ในห้อง', sl2Label: '🎯 เกณฑ์เร่งพัดลม (สูงกว่า)',
+        sl1Init: 65, sl2Init: 40, unit: ' µg/m³',
+        faults: [
+          { id: 'none', label: '✅ ทำงานปกติ' },
+          { id: 'sensor', label: '📡 เซ็นเซอร์ฝุ่นเสีย' },
+          { id: 'part', label: '🧱 แผ่นกรองตัน' },
+          { id: 'power', label: '🔌 ไฟฟ้าดับ' }
+        ]
+      }
+    ];
+
+    function selectS3Sim(idx) {
+      s3SimIdx = idx;
+      s3Fault = 'none';
+      const cfg = s3Configs[idx];
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`s3-tab-${i}`).className = i === idx
+          ? 'py-3 px-4 rounded-2xl border-2 font-extrabold text-[21px] cursor-pointer transition bg-skGreen text-white border-skGreen shadow-sm'
+          : 'py-3 px-4 rounded-2xl border-2 font-extrabold text-[21px] cursor-pointer transition bg-white text-slate-700 border-slate-200 hover:border-skGreen';
+      }
+      document.getElementById('s3-stage-pill').textContent = cfg.pill;
+      document.getElementById('s3-sl1-label').textContent = cfg.sl1Label;
+      document.getElementById('s3-sl2-label').textContent = cfg.sl2Label;
+      document.getElementById('s3-sl1').value = cfg.sl1Init;
+      document.getElementById('s3-sl2').value = cfg.sl2Init;
+      renderS3FaultBtns();
+      updateS3Sim();
+    }
+
+    function setS3Fault(f) {
+      s3Fault = f;
+      renderS3FaultBtns();
+      updateS3Sim();
+    }
+
+    function renderS3FaultBtns() {
+      const cfg = s3Configs[s3SimIdx];
+      document.getElementById('s3-fault-btns').innerHTML = cfg.faults.map(f => `
+        <button onclick="setS3Fault('${f.id}')" class="py-3 px-3 rounded-2xl border-2 font-extrabold text-[19px] cursor-pointer transition ${s3Fault === f.id ? (f.id === 'none' ? 'bg-skGreen text-white border-skGreen shadow-sm' : 'bg-rose-600 text-white border-rose-600 shadow-sm') : 'bg-white text-slate-700 border-slate-200 hover:border-rose-400'}">
+          ${f.label}
+        </button>
+      `).join('');
+    }
+
+    function updateS3Sim() {
+      const cfg = s3Configs[s3SimIdx];
+      const v1 = Number(document.getElementById('s3-sl1').value);
+      const v2 = Number(document.getElementById('s3-sl2').value);
+      document.getElementById('s3-sl1-val').textContent = `${v1}${cfg.unit}`;
+      document.getElementById('s3-sl2-val').textContent = `${v2}${cfg.unit}`;
+
+      const led = document.getElementById('s3-led');
+      const liveTxt = document.getElementById('s3-live-status');
+      const logBox = document.getElementById('s3-log-box');
+      const svgWrap = document.getElementById('s3-svg-container');
+
+      const isFault = s3Fault !== 'none';
+      led.className = isFault ? 'w-5 h-5 rounded-full bg-rose-500 text-rose-500 anim-led shrink-0' : 'w-5 h-5 rounded-full bg-emerald-400 text-emerald-400 anim-led shrink-0';
+
+      if (s3SimIdx === 0) {
+        // Smart Farm
+        const active = !isFault && v1 < v2;
+        const pipeLeak = s3Fault === 'part' && v1 < v2;
+        const soilColor = v1 < 35 ? '#B45309' : v1 < 65 ? '#854D0E' : '#57534E';
+        svgWrap.innerHTML = `
+          <svg viewBox="0 0 900 410" class="w-full h-full max-h-[420px]">
+            <rect x="10" y="10" width="880" height="280" rx="20" fill="#F0F9FF"/>
+            <rect x="10" y="280" width="880" height="120" rx="18" fill="${soilColor}"/>
+            <rect x="10" y="275" width="880" height="20" rx="8" fill="#65A30D"/>
+            <rect x="40" y="105" width="120" height="170" rx="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="5"/>
+            <rect x="46" y="155" width="108" height="114" rx="6" fill="#38BDF8"/>
+            <text x="100" y="142" text-anchor="middle" fill="#0369A1" font-size="19" font-weight="800">ถังน้ำ</text>
+            <rect x="200" y="205" width="115" height="68" rx="14" fill="${s3Fault==='power'?'#64748B':'#2E8B57'}"/>
+            <text x="257" y="246" text-anchor="middle" fill="#FFF" font-size="20" font-weight="800">ปั๊มน้ำ</text>
+            <path d="M160 240 L200 240 M315 240 L480 240 L480 115 L630 115" stroke="#94A3B8" stroke-width="11" fill="none" stroke-linejoin="round"/>
+            <path d="M315 240 L480 240 L480 115 L630 115" stroke="#38BDF8" stroke-width="7" fill="none" class="${(active||pipeLeak)?'anim-dash':''}" opacity="${(active||pipeLeak)?1:0}"/>
+            ${pipeLeak ? `<circle cx="480" cy="185" r="14" fill="#EF4444" class="anim-spark"/><text x="395" y="175" fill="#DC2626" font-size="21" font-weight="800">ท่อแตก!</text>` : ''}
+            <rect x="620" y="100" width="34" height="30" rx="8" fill="#334155"/>
+            ${active ? `<g><circle cx="615" cy="160" r="7" fill="#38BDF8" class="anim-drop"/><circle cx="637" cy="150" r="7" fill="#0EA5E9" class="anim-drop" style="animation-delay:0.25s"/><circle cx="660" cy="160" r="7" fill="#38BDF8" class="anim-drop" style="animation-delay:0.5s"/></g>` : ''}
+            <g transform="translate(637,275)"><path d="M0 0 L0 -75" stroke="#15803D" stroke-width="10" stroke-linecap="round"/><ellipse cx="-26" cy="-50" rx="26" ry="14" fill="#22C55E" transform="rotate(-25 -26 -50)"/><ellipse cx="26" cy="-40" rx="26" ry="14" fill="#16A34A" transform="rotate(25 26 -40)"/><circle cx="0" cy="-86" r="20" fill="#FACC15"/></g>
+            <rect x="740" y="248" width="44" height="75" rx="8" fill="#1E293B" stroke="${s3Fault==='sensor'?'#EF4444':'#F59E0B'}" stroke-width="4"/>
+            <text x="762" y="352" text-anchor="middle" fill="#FEF08A" font-size="18" font-weight="800">เซ็นเซอร์ดิน</text>
+            <rect x="285" y="32" width="220" height="82" rx="16" fill="#1E293B" stroke="${isFault?'#EF4444':'#2E8B57'}" stroke-width="5"/>
+            <text x="395" y="68" text-anchor="middle" fill="#FFF" font-size="20" font-weight="800">บอร์ดควบคุม MCU</text>
+            <text x="395" y="96" text-anchor="middle" fill="${isFault?'#F87171':'#4ADE80'}" font-size="18" font-weight="700">${isFault?'ERROR / HALT':(active?'เปิดปั๊มรดน้ำ':'สแตนด์บาย')}</text>
+            <path d="M762 248 L762 65 L505 65" stroke="${s3Fault==='sensor'||s3Fault==='power'?'#EF4444':'#F59E0B'}" stroke-width="5" fill="none" class="${s3Fault==='none'||s3Fault==='part'?'anim-dash':''}"/>
+          </svg>`;
+        liveTxt.textContent = isFault ? `FAULT • ${cfg.faults.find(x=>x.id===s3Fault).label}` : (active ? 'RUNNING • กำลังรดน้ำ' : 'STANDBY • ดินชุ่มแล้ว');
+        liveTxt.className = isFault ? 'text-[22px] font-extrabold text-rose-400' : 'text-[22px] font-extrabold text-emerald-300';
+        logBox.textContent = s3Fault==='power' ? '⚠️ ไฟฟ้าดับ! ไม่มี Input พลังงานป้อนเข้าบอร์ดและปั๊มน้ำ ระบบหยุดทำงานทั้งหมด'
+          : s3Fault==='sensor' ? '⚠️ เซ็นเซอร์ความชื้นเสีย! บอร์ดไม่ได้รับข้อมูลความชื้นและ Feedback'
+          : s3Fault==='part' ? '⚠️ ท่อน้ำแตก! ปั๊มทำงานแต่น้ำรั่วกลางทาง ไม่เกิด Output ที่ต้นไม้'
+          : active ? `💧 ความชื้นดิน ${v1}% (ต่ำกว่าเกณฑ์ ${v2}%) → บอร์ดสั่งเปิดปั๊มรดน้ำอัตโนมัติ`
+          : `✅ ความชื้นดิน ${v1}% (สูงกว่าเกณฑ์ ${v2}%) → ส่ง Feedback กลับไปสั่งปิดปั๊ม`;
+      } else if (s3SimIdx === 1) {
+        // Smart Street/Home Light
+        const isDark = v1 < v2;
+        const lampOn = !isFault && isDark;
+        const skyColor = v1 < 35 ? '#0F172A' : v1 < 65 ? '#334155' : '#BAE6FD';
+        svgWrap.innerHTML = `
+          <svg viewBox="0 0 900 410" class="w-full h-full max-h-[420px]">
+            <rect x="10" y="10" width="880" height="390" rx="20" fill="${skyColor}"/>
+            <circle cx="110" cy="85" r="42" fill="${v1<40?'#FEF08A':'#FACC15'}" opacity="${v1<40?0.75:1}"/>
+            <text x="110" y="152" text-anchor="middle" fill="${v1<60?'#E2E8F0':'#0369A1'}" font-size="19" font-weight="800">${v1<40?'กลางคืน':'กลางวัน'} (${v1} Lux)</text>
+            <!-- House -->
+            <polygon points="180,220 340,120 500,220" fill="#E67E22"/>
+            <rect x="210" y="220" width="260" height="160" fill="#F8FAFC" stroke="#334155" stroke-width="4"/>
+            <rect x="255" y="260" width="75" height="120" rx="6" fill="#92400E"/>
+            <rect x="360" y="255" width="75" height="65" rx="6" fill="${lampOn?'#FEF08A':'#CBD5E1'}" stroke="#475569" stroke-width="4"/>
+            <!-- Lamp Post -->
+            <rect x="640" y="130" width="18" height="250" fill="#475569"/>
+            <rect x="575" y="122" width="90" height="16" rx="6" fill="#475569"/>
+            ${lampOn ? `<polygon points="595,148 515,380 680,380" fill="#FEF08A" opacity="0.45" class="anim-pulse"/>` : ''}
+            <circle cx="595" cy="145" r="22" fill="${lampOn?'#FACC15':(s3Fault==='part'?'#EF4444':'#94A3B8')}" stroke="#1E293B" stroke-width="4"/>
+            <!-- LDR Sensor -->
+            <rect x="685" y="160" width="160" height="86" rx="16" fill="#1E293B" stroke="${s3Fault==='sensor'?'#EF4444':'#38BDF8'}" stroke-width="4"/>
+            <text x="765" y="196" text-anchor="middle" fill="#FFF" font-size="19" font-weight="800">เซ็นเซอร์แสง LDR</text>
+            <text x="765" y="226" text-anchor="middle" fill="${s3Fault==='sensor'?'#F87171':'#38BDF8'}" font-size="18" font-weight="700">${s3Fault==='sensor'?'ERR: ไม่รับแสง':(isDark?'มืดแล้ว → สั่งเปิด':'สว่าง → สั่งปิด')}</text>
+            <path d="M685 203 L649 203 L649 145 L617 145" stroke="${isFault?'#EF4444':'#FACC15'}" stroke-width="5" fill="none" class="${!isFault?'anim-dash':''}"/>
+          </svg>`;
+        liveTxt.textContent = isFault ? `FAULT • ${cfg.faults.find(x=>x.id===s3Fault).label}` : (lampOn ? 'LAMP ON • เปิดไฟอัตโนมัติ' : 'LAMP OFF • ประหยัดไฟ');
+        liveTxt.className = isFault ? 'text-[22px] font-extrabold text-rose-400' : 'text-[22px] font-extrabold text-emerald-300';
+        logBox.textContent = s3Fault==='power' ? '⚠️ ไฟฟ้าดับ! ไม่มีพลังงานจ่ายให้วงจรและหลอดไฟหน้าบ้าน'
+          : s3Fault==='sensor' ? '⚠️ เซ็นเซอร์แสง LDR ชำรุด! ไม่สามารถตรวจวัดความมืด-สว่างของท้องฟ้าได้'
+          : s3Fault==='part' ? '⚠️ หลอดไฟขาด! แม้วงจรสั่งจ่ายไฟแล้วแต่ไม่ได้แสงสว่าง (Output ล้มเหลว)'
+          : lampOn ? `🌙 ความสว่าง ${v1} Lux (มืดกว่าเกณฑ์ ${v2} Lux) → รีเลย์สั่งเปิดไฟส่องสว่างอัตโนมัติ`
+          : `☀️ ความสว่าง ${v1} Lux (สว่างกว่าเกณฑ์ ${v2} Lux) → เซ็นเซอร์ส่ง Feedback สั่งปิดไฟอัตโนมัติ`;
+      } else {
+        // Smart Air Purifier PM2.5
+        const highDust = v1 > v2;
+        const turbo = !isFault && highDust;
+        const bgDust = v1 > 60 ? '#FEF3C7' : v1 > 35 ? '#F1F5F9' : '#ECFEFF';
+        svgWrap.innerHTML = `
+          <svg viewBox="0 0 900 410" class="w-full h-full max-h-[420px]">
+            <rect x="10" y="10" width="880" height="390" rx="20" fill="${bgDust}"/>
+            <!-- Dust particles -->
+            ${Array.from({length: Math.min(18, Math.floor(v1/5))}, (_,i)=>`<circle cx="${70+(i*47)%340}" cy="${60+(i*61)%280}" r="6" fill="#92400E" opacity="0.55" class="anim-float" style="animation-delay:${(i%4)*0.3}s"/>`).join('')}
+            <!-- Purifier Unit -->
+            <rect x="430" y="55" width="200" height="305" rx="26" fill="#FFFFFF" stroke="${isFault?'#EF4444':'#2E8B57'}" stroke-width="6"/>
+            <rect x="465" y="85" width="130" height="58" rx="12" fill="#0F172A"/>
+            <text x="530" y="122" text-anchor="middle" fill="${highDust?'#F87171':'#4ADE80'}" font-size="24" font-weight="800">PM ${s3Fault==='sensor'?'---':v1}</text>
+            <!-- Fan Blades -->
+            <circle cx="530" cy="235" r="56" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="5"/>
+            <g class="${s3Fault==='power'?'':(turbo?'anim-spin-fast':'anim-spin-slow')}">
+              <line x1="485" y1="235" x2="575" y2="235" stroke="${s3Fault==='part'?'#EF4444':'#2E8B57'}" stroke-width="12" stroke-linecap="round"/>
+              <line x1="530" y1="190" x2="530" y2="280" stroke="${s3Fault==='part'?'#EF4444':'#2E8B57'}" stroke-width="12" stroke-linecap="round"/>
+            </g>
+            <!-- Clean Air Out -->
+            ${!isFault ? `<path d="M645 140 Q720 120 820 140 M645 190 Q730 175 835 190 M645 240 Q720 225 820 240" stroke="#0EA5E9" stroke-width="${turbo?8:4}" fill="none" stroke-linecap="round" class="anim-dash"/>` : ''}
+            <text x="745" y="108" text-anchor="middle" fill="#0369A1" font-size="22" font-weight="800">${isFault?'ไม่มีอากาศบริสุทธิ์':(turbo?'💨 โหมดเทอร์โบ!':'🍃 อากาศสะอาด')}</text>
+            ${s3Fault==='part' ? `<text x="530" y="340" text-anchor="middle" fill="#DC2626" font-size="20" font-weight="800">แผ่นกรอง HEPA ตัน!</text>` : ''}
+          </svg>`;
+        liveTxt.textContent = isFault ? `FAULT • ${cfg.faults.find(x=>x.id===s3Fault).label}` : (turbo ? 'TURBO MODE • เร่งฟอกฝุ่น' : 'ECO MODE • อากาศดี');
+        liveTxt.className = isFault ? 'text-[22px] font-extrabold text-rose-400' : 'text-[22px] font-extrabold text-emerald-300';
+        logBox.textContent = s3Fault==='power' ? '⚠️ ไฟฟ้าดับ! เครื่องฟอกอากาศและเซ็นเซอร์เลเซอร์หยุดทำงานทั้งหมด'
+          : s3Fault==='sensor' ? '⚠️ เซ็นเซอร์เลเซอร์วัดฝุ่นเสีย! เครื่องไม่รู้ปริมาณฝุ่นจึงปรับความแรงพัดลมอัตโนมัติไม่ได้'
+          : s3Fault==='part' ? '⚠️ แผ่นกรอง HEPA ตัน! ลมผ่านไม่ได้ ทำให้ Output (อากาศสะอาด) ลดลงอย่างมาก'
+          : turbo ? `🌫️ ฝุ่น PM2.5 สูงถึง ${v1} µg/m³ (เกินเกณฑ์ ${v2}) → สั่งเร่งพัดลมโหมดเทอร์โบอัตโนมัติ`
+          : `🍃 ฝุ่น PM2.5 อยู่ที่ ${v1} µg/m³ (ต่ำกว่าเกณฑ์ ${v2}) → ส่ง Feedback ลดรอบพัดลมเข้าโหมดประหยัดไฟ`;
+      }
+    }
+
+    // =========================================================
+    // 6. SLIDE 4: 4 COMPLEX SYSTEMS + DOMINO EFFECT
+    // =========================================================
+    let s4SysIdx = 0, s4SubIdx = 0, s4FaultIdx = 0;
+
+    const s4Systems = [
+      {
+        name: 'รถยนต์',
+        subs: [
+          { icon: '⚙️', name: 'ระบบขับเคลื่อน', short: 'สร้างแรงหมุนให้ล้อ', desc: 'เปลี่ยนเชื้อเพลิงหรือไฟฟ้าเป็นพลังงานกลขับเคลื่อนล้อ (ต้องอาศัยไฟจากแบตเตอรี่ในการสตาร์ท)' },
+          { icon: '🛑', name: 'ระบบเบรก', short: 'ชะลอและหยุดรถ', desc: 'ใช้แรงดันไฮดรอลิกดันผ้าเบรกให้เสียดสีกับจานเบรกเพื่อหยุดรถอย่างปลอดภัย' },
+          { icon: '⚡', name: 'ระบบไฟฟ้า', short: 'จ่ายไฟทั้งคัน 12V', desc: 'แบตเตอรี่และไดชาร์จจ่ายไฟให้สตาร์ทเครื่องยนต์ ไฟหน้า กล่อง ECU และแอร์' },
+          { icon: '❄️', name: 'ระบบปรับอากาศ', short: 'ทำความเย็นห้องโดยสาร', desc: 'ใช้กำลังจากเครื่องยนต์และไฟฟ้าขับคอมเพรสเซอร์สร้างลมเย็นในห้องโดยสาร' }
+        ],
+        faults: [
+          { label: '✅ สภาวะปกติ', msg: '✅ ระบบย่อยทั้ง 4 ทำงานประสานกันสมบูรณ์ แบตเตอรี่จ่ายไฟ เครื่องยนต์หมุนล้อ แอร์เย็น และเบรกพร้อมใช้งาน' },
+          { label: '⚡ แบตเตอรี่เสีย', msg: '💥 Domino Effect! แบตเตอรี่เสียจุดเดียว → ไม่มีไฟสตาร์ทเครื่องยนต์ → ล้อไม่หมุน → ไฟหน้าและแอร์ดับทั้งคัน' },
+          { label: '🛑 เบรกขัดข้อง', msg: '🛑 รถยังวิ่งได้แต่หยุดไม่ได้! ระบบย่อยด้านความปลอดภัยล้มเหลวทำให้ใช้งานรถอย่างปลอดภัยไม่ได้' },
+          { label: '❄️ แอร์เสีย', msg: '🌡️ รถยังวิ่งและเบรกได้ตามปกติ แต่เสียความสะดวกสบาย เพราะแอร์ไม่ได้ส่ง Output ไปเลี้ยงระบบขับเคลื่อน' }
+        ],
+        renderSvg: (f) => `
+          <svg viewBox="0 0 880 390" class="w-full h-full max-h-[400px]">
+            <rect x="20" y="330" width="840" height="42" rx="12" fill="#334155"/>
+            <line x1="40" y1="351" x2="840" y2="351" stroke="#F8FAFC" stroke-width="6" stroke-dasharray="34 26" class="${f===1?'':'anim-dash'}"/>
+            ${f!==1?`<polygon points="755,200 875,155 875,280 755,230" fill="#FEF08A" opacity="0.65" class="anim-pulse"/>`:''}
+            <path d="M120 245 L145 165 Q170 110 250 105 L500 105 Q580 105 635 165 L745 185 Q780 195 780 245 L780 285 L110 285 Z" fill="#F1F5F9" stroke="#1E293B" stroke-width="6"/>
+            <rect x="180" y="195" width="120" height="65" rx="12" fill="${f===1?'#FEE2E2':'#FEF9C3'}" stroke="${f===1?'#EF4444':'#EAB308'}" stroke-width="5"/>
+            <text x="240" y="234" text-anchor="middle" fill="#1E293B" font-size="19" font-weight="800">⚡ แบตเตอรี่</text>
+            <rect x="570" y="190" width="135" height="70" rx="12" fill="${f===1?'#FEE2E2':'#DCFCE7'}" stroke="${f===1?'#EF4444':'#2E8B57'}" stroke-width="5"/>
+            <text x="637" y="232" text-anchor="middle" fill="#1E293B" font-size="19" font-weight="800">⚙️ เครื่องยนต์</text>
+            <rect x="460" y="192" width="86" height="54" rx="10" fill="${f===1||f===3?'#FEE2E2':'#E0F2FE'}" stroke="${f===1||f===3?'#EF4444':'#0284C7'}" stroke-width="4"/>
+            <text x="503" y="225" text-anchor="middle" fill="#0369A1" font-size="18" font-weight="800">❄️ แอร์</text>
+            <path d="M300 228 L460 228 M546 225 L570 225" stroke="${f===1?'#EF4444':'#EAB308'}" stroke-width="6" fill="none" class="${f===1?'':'anim-dash'}"/>
+            <g transform="translate(235,288)"><circle r="48" fill="#1E293B"/><g class="${f===1?'':'anim-spin-fast'}"><circle r="24" fill="#E2E8F0"/><line x1="-22" y1="0" x2="22" y2="0" stroke="#334155" stroke-width="5"/><line x1="0" y1="-22" x2="0" y2="22" stroke="#334155" stroke-width="5"/></g><rect x="24" y="-12" width="16" height="24" rx="4" fill="${f===2?'#EF4444':'#E67E22'}"/></g>
+            <g transform="translate(635,288)"><circle r="48" fill="#1E293B"/><g class="${f===1?'':'anim-spin-fast'}"><circle r="24" fill="#E2E8F0"/><line x1="-22" y1="0" x2="22" y2="0" stroke="#334155" stroke-width="5"/><line x1="0" y1="-22" x2="0" y2="22" stroke="#334155" stroke-width="5"/></g><rect x="-40" y="-12" width="16" height="24" rx="4" fill="${f===2?'#EF4444':'#E67E22'}"/></g>
+          </svg>`
+      },
+      {
+        name: 'สมาร์ทโฟน',
+        subs: [
+          { icon: '🔋', name: 'ระบบพลังงาน/แบต', short: 'จ่ายไฟให้ทุกชิป', desc: 'แบตเตอรี่ลิเธียมและวงจร PMIC จ่ายแรงดันไฟฟ้าที่เสถียรให้ CPU หน้าจอ และโมเด็ม' },
+          { icon: '🧠', name: 'ชิปประมวลผล (SoC)', short: 'สมองกลสั่งงานทั้งหมด', desc: 'ประมวลผลระบบปฏิบัติการ แอปพลิเคชัน AI และควบคุมการทำงานของอุปกรณ์ทุกชิ้น' },
+          { icon: '📱', name: 'ระบบจอสัมผัส', short: 'รับคำสั่งและแสดงผล', desc: 'รับการแตะนิ้ว (Input) ส่งให้ CPU และแสดงภาพกราฟิกความละเอียดสูง (Output)' },
+          { icon: '📶', name: 'ระบบเครือข่าย 5G/Wi-Fi', short: 'เชื่อมต่ออินเทอร์เน็ต', desc: 'รับ-ส่งคลื่นวิทยุเพื่อโทรศัพท์ แชท และเชื่อมต่อข้อมูลคลาวด์ทั่วโลก' }
+        ],
+        faults: [
+          { label: '✅ สภาวะปกติ', msg: '✅ ระบบย่อยในสมาร์ทโฟนทำงานสอดประสาน แบตเตอรี่จ่ายไฟ ชิปประมวลผลลื่น จอแสดงผลชัด และต่อ 5G ได้ปกติ' },
+          { label: '🔋 แบตเตอรี่เสีย', msg: '💥 Domino Effect! แบตเตอรี่เสื่อม/จ่ายไฟไม่ได้ → CPU ดับ → หน้าจอมืด → สัญญาณ 5G ตัดขาด เครื่องเปิดไม่ติดทั้งระบบ' },
+          { label: '📱 จอสัมผัสแตก', msg: '⚠️ เครื่องยังรับสาย/แจ้งเตือนเข้าได้ แต่ผู้ใช้มองไม่เห็นและสั่งงานผ่านระบบสัมผัสไม่ได้' },
+          { label: '📶 ชิป 5G เสีย', msg: '📵 โทรและใช้อินเทอร์เน็ตไม่ได้ แต่ยังเปิดเครื่อง ถ่ายรูป และใช้แอปออฟไลน์ได้ตามปกติ' }
+        ],
+        renderSvg: (f) => `
+          <svg viewBox="0 0 880 390" class="w-full h-full max-h-[400px]">
+            <rect x="190" y="25" width="500" height="340" rx="34" fill="#0F172A" stroke="${f===1?'#EF4444':'#2E8B57'}" stroke-width="7"/>
+            <rect x="225" y="55" width="160" height="280" rx="18" fill="${f===1?'#FEE2E2':'#DCFCE7'}" stroke="${f===1?'#EF4444':'#2E8B57'}" stroke-width="5"/>
+            <text x="305" y="185" text-anchor="middle" fill="#166534" font-size="24" font-weight="800">🔋 แบตเตอรี่</text>
+            <text x="305" y="218" text-anchor="middle" fill="${f===1?'#DC2626':'#15803D'}" font-size="18" font-weight="700">${f===1?'จ่ายไฟล้มเหลว!':'จ่ายไฟ 100%'}</text>
+            <rect x="430" y="55" width="225" height="82" rx="16" fill="${f===1?'#FEE2E2':'#FEF9C3'}" stroke="#EAB308" stroke-width="4"/>
+            <text x="542" y="104" text-anchor="middle" fill="#854D0E" font-size="22" font-weight="800">🧠 ชิปประมวลผล SoC</text>
+            <rect x="430" y="156" width="225" height="82" rx="16" fill="${f===1||f===2?'#FEE2E2':'#E0F2FE'}" stroke="${f===2?'#EF4444':'#0284C7'}" stroke-width="4"/>
+            <text x="542" y="205" text-anchor="middle" fill="#0369A1" font-size="22" font-weight="800">📱 จอสัมผัส OLED</text>
+            <rect x="430" y="256" width="225" height="78" rx="16" fill="${f===1||f===3?'#FEE2E2':'#F5F3FF'}" stroke="${f===3?'#EF4444':'#7C3AED'}" stroke-width="4"/>
+            <text x="542" y="303" text-anchor="middle" fill="#6D28D9" font-size="22" font-weight="800">📶 โมเด็ม 5G / Wi-Fi</text>
+            <path d="M385 195 L430 96 M385 195 L430 195 M385 195 L430 295" stroke="${f===1?'#EF4444':'#4ADE80'}" stroke-width="6" fill="none" class="${f===1?'':'anim-dash'}"/>
+          </svg>`
+      },
+      {
+        name: 'เครื่องบินโดยสาร',
+        subs: [
+          { icon: '🔥', name: 'ระบบเครื่องยนต์ไอพ่น', short: 'สร้างแรงขับและไฟฟ้า', desc: 'สร้างแรงผลักดันให้เครื่องบินทะยานขึ้นฟ้า และปั่นเครื่องกำเนิดไฟฟ้าเลี้ยงระบบอื่น' },
+          { icon: '🧭', name: 'ระบบนำร่อง & เรดาร์', short: 'ควบคุมเส้นทางบิน', desc: 'GPS เรดาร์สภาพอากาศ และระบบ Autopilot ช่วยให้นักบินนำเครื่องถึงจุดหมายปลอดภัย' },
+          { icon: '💨', name: 'ระบบปรับความดันอากาศ', short: 'รักษาออกซิเจนห้องโดยสาร', desc: 'อัดอากาศและควบคุมอุณหภูมิให้ผู้โดยสารหายใจได้ปกติที่ความสูง 35,000 ฟุต' },
+          { icon: '🛞', name: 'ระบบฐานล้อ & ไฮดรอลิก', short: 'กางล้อและบังคับปีก', desc: 'ควบคุมแพนหาง ปีกยกตัว และกางฐานล้อขณะขึ้นบินและลงจอด' }
+        ],
+        faults: [
+          { label: '✅ บินปกติ', msg: '✅ ระบบเครื่องยนต์ นำร่อง ปรับความดัน และไฮดรอลิกทำงานประสานกันอย่างปลอดภัยสูงสุด' },
+          { label: '🔥 เครื่องยนต์ดับ', msg: '💥 วิกฤตหนัก! ขาดแรงขับเคลื่อนและไฟเลี้ยงหลัก ต้องรีบเปิดเครื่องกำเนิดไฟฟ้าสำรอง (APU/RAT) และลงจอดฉุกเฉิน' },
+          { label: '💨 ความดันตก', msg: '😷 ห้องโดยสารขาดออกซิเจน หน้ากากออกซิเจนจะหล่นลงมาอัตโนมัติ นักบินต้องรีบลดระดับเพดานบินทันที' },
+          { label: '🧭 เรดาร์ขัดข้อง', msg: '📡 นักบินมองไม่เห็นพายุข้างหน้า ต้องสลับไปใช้ระบบนำร่องสำรองและการสื่อสารกับหอบังคับการบิน' }
+        ],
+        renderSvg: (f) => `
+          <svg viewBox="0 0 880 390" class="w-full h-full max-h-[400px]">
+            <rect x="20" y="20" width="840" height="350" rx="24" fill="#E0F2FE"/>
+            <g class="${f===1?'':'anim-float'}">
+              <path d="M120 200 Q150 155 240 155 L640 155 Q740 155 775 200 Q740 235 640 235 L200 235 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+              <polygon points="150,160 110,85 185,85 230,158" fill="#2E8B57"/>
+              <polygon points="390,195 490,195 420,315 350,315" fill="#CBD5E1" stroke="#475569" stroke-width="4"/>
+              <rect x="400" y="245" width="115" height="44" rx="18" fill="${f===1?'#EF4444':'#E67E22'}"/>
+              <text x="457" y="274" text-anchor="middle" fill="#FFF" font-size="18" font-weight="800">🔥 ไอพ่น</text>
+              <rect x="650" y="170" width="80" height="34" rx="10" fill="${f===3?'#EF4444':'#38BDF8'}"/>
+              <text x="690" y="193" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="800">🧭 เรดาร์</text>
+              <rect x="280" y="172" width="210" height="38" rx="10" fill="${f===2?'#FEE2E2':'#DCFCE7'}" stroke="${f===2?'#EF4444':'#2E8B57'}" stroke-width="3"/>
+              <text x="385" y="197" text-anchor="middle" fill="#166534" font-size="17" font-weight="800">💨 ความดันห้องโดยสาร</text>
+            </g>
+          </svg>`
+      },
+      {
+        name: 'บ้านอัจฉริยะ (Smart Home)',
+        subs: [
+          { icon: '☀️', name: 'ระบบไฟฟ้า & โซลาร์', short: 'จ่ายพลังงานทั้งบ้าน', desc: 'แผงโซลาร์เซลล์และแบตเตอรี่สำรองจ่ายไฟฟ้าให้เครื่องใช้ไฟฟ้าและเซิร์ฟเวอร์ในบ้าน' },
+          { icon: '🌐', name: 'ระบบเครือข่าย Wi-Fi Hub', short: 'ตัวกลางสั่งงานอุปกรณ์', desc: 'เราเตอร์และ Smart Hub เชื่อมต่อเซ็นเซอร์ กล้อง และแอปมือถือเข้าด้วยกัน' },
+          { icon: '🔐', name: 'ระบบความปลอดภัย', short: 'กล้องวงจรปิด & ล็อกประตู', desc: 'ตรวจจับผู้บุกรุก สแกนใบหน้าเปิดประตู และแจ้งเตือนเข้าสมาร์ทโฟนทันที' },
+          { icon: '❄️', name: 'ระบบคุมอุณหภูมิ & แสง', short: 'แอร์และไฟอัตโนมัติ', desc: 'ปรับความเย็นและเปิด-ปิดไฟตามการเคลื่อนไหวและเวลาเพื่อประหยัดพลังงาน' }
+        ],
+        faults: [
+          { label: '✅ สภาวะปกติ', msg: '✅ ระบบย่อยในบ้านเชื่อมต่อกันครบวงจร โซลาร์จ่ายไฟ Wi-Fi Hub สั่งงานกล้อง ประตู และแอร์ได้จากทุกที่' },
+          { label: '⚡ ไฟดับ & แบตหมด', msg: '💥 Domino Effect! ไม่มีไฟฟ้าเข้าบ้าน → Wi-Fi ดับ → กล้องและแอร์หยุดทำงานทั้งหมด' },
+          { label: '🌐 เน็ต/Wi-Fi ล่ม', msg: '📡 ไฟในบ้านยังเปิดด้วยสวิตช์มือได้ แต่ไม่สามารถสั่งงานระยะไกลหรือดูกล้องผ่านแอปมือถือได้' },
+          { label: '🔐 กล้องเสีย', msg: '🎥 อุปกรณ์อื่นในบ้านทำงานปกติ แต่ขาดระบบเฝ้าระวังและแจ้งเตือนความปลอดภัย' }
+        ],
+        renderSvg: (f) => `
+          <svg viewBox="0 0 880 390" class="w-full h-full max-h-[400px]">
+            <polygon points="150,155 440,35 730,155" fill="#2E8B57"/>
+            <rect x="275" y="65" width="160" height="44" rx="8" fill="${f===1?'#EF4444':'#1D4ED8'}" transform="rotate(-22 355 87)"/>
+            <text x="440" y="138" text-anchor="middle" fill="#FEF08A" font-size="20" font-weight="800">☀️ โซลาร์เซลล์ & ไฟฟ้า</text>
+            <rect x="190" y="155" width="500" height="215" rx="16" fill="#F8FAFC" stroke="#334155" stroke-width="5"/>
+            <rect x="355" y="180" width="170" height="65" rx="14" fill="${f===1||f===2?'#FEE2E2':'#E0F2FE'}" stroke="${f===2?'#EF4444':'#0284C7'}" stroke-width="4"/>
+            <text x="440" y="220" text-anchor="middle" fill="#0369A1" font-size="21" font-weight="800">🌐 Wi-Fi Hub</text>
+            <rect x="220" y="275" width="185" height="68" rx="14" fill="${f===1||f===3?'#FEE2E2':'#FEF9C3'}" stroke="${f===3?'#EF4444':'#EAB308'}" stroke-width="4"/>
+            <text x="312" y="317" text-anchor="middle" fill="#854D0E" font-size="20" font-weight="800">🔐 กล้อง & ล็อก</text>
+            <rect x="475" y="275" width="185" height="68" rx="14" fill="${f===1?'#FEE2E2':'#DCFCE7'}" stroke="#2E8B57" stroke-width="4"/>
+            <text x="567" y="317" text-anchor="middle" fill="#166534" font-size="20" font-weight="800">❄️ แอร์ & ไฟ</text>
+            <path d="M440 155 L440 180 M400 245 L312 275 M480 245 L567 275" stroke="${f===1||f===2?'#EF4444':'#2E8B57'}" stroke-width="5" fill="none" class="${f===1||f===2?'':'anim-dash'}"/>
+          </svg>`
+      }
+    ];
+
+    function selectS4System(idx) {
+      s4SysIdx = idx; s4SubIdx = 0; s4FaultIdx = 0;
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`s4-sys-${i}`).className = i === idx
+          ? 'py-3 px-4 rounded-2xl border-2 font-extrabold text-[21px] cursor-pointer transition bg-skGreen text-white border-skGreen shadow-sm'
+          : 'py-3 px-4 rounded-2xl border-2 font-extrabold text-[21px] cursor-pointer transition bg-white text-slate-700 border-slate-200 hover:border-skGreen';
+      }
+      renderS4();
+    }
+    function selectS4Sub(i) { s4SubIdx = i; renderS4(); }
+    function selectS4Fault(i) { s4FaultIdx = i; renderS4(); }
+
+    function renderS4() {
+      const sys = s4Systems[s4SysIdx];
+      document.getElementById('s4-stage-pill').textContent = `แผนผังระบบที่ซับซ้อน: ${sys.name}`;
+      document.getElementById('s4-svg-stage').innerHTML = sys.renderSvg(s4FaultIdx);
+
+      document.getElementById('s4-fault-bar').innerHTML = sys.faults.map((fl, i) => `
+        <button onclick="selectS4Fault(${i})" class="py-2.5 px-2 rounded-2xl border-2 font-extrabold text-[18px] cursor-pointer transition ${i===s4FaultIdx ? (i===0?'bg-skGreen text-white border-skGreen':'bg-rose-600 text-white border-rose-600') : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">
+          ${fl.label}
+        </button>
+      `).join('');
+
+      document.getElementById('s4-sub-grid').innerHTML = sys.subs.map((sb, i) => `
+        <button onclick="selectS4Sub(${i})" class="p-5 rounded-2xl border-[2.5px] text-left cursor-pointer transition flex flex-col justify-center ${i===s4SubIdx ? 'bg-skYellowBg border-skYellowBorder shadow-md ring-2 ring-amber-300/60' : 'bg-white border-slate-200 hover:border-skGreen'}">
+          <div class="text-[24px] font-extrabold text-slate-900 leading-tight">${sb.icon} ${sb.name}</div>
+          <div class="text-[19px] text-slate-600 font-bold mt-1.5 leading-snug">${sb.short}</div>
+        </button>
+      `).join('');
+
+      const activeSub = sys.subs[s4SubIdx];
+      document.getElementById('s4-sub-title').textContent = `${activeSub.icon} ${activeSub.name}`;
+      document.getElementById('s4-sub-desc').textContent = activeSub.desc;
+      document.getElementById('s4-domino-msg').textContent = sys.faults[s4FaultIdx].msg;
+    }
+
+    // =========================================================
+    // 7. SLIDE 5: 4 FACTORS GRAPHICS + INTERACTIVE TIMELINE
+    // =========================================================
+    const s5Factors = [
+      {
+        title: '1. ความต้องการและปัญหาของมนุษย์',
+        desc: 'มนุษย์ต้องการความสะดวก รวดเร็ว ปลอดภัย และประหยัดเวลาในการดำรงชีวิต จึงคิดค้นนวัตกรรมใหม่มาแก้ปัญหาเดิมเสมอ',
+        ex: 'ตัวอย่าง: แอปสั่งอาหารเดลิเวอรี, หุ่นยนต์ดูดฝุ่น, ระบบสแกนจ่ายเงิน QR',
+        svg: `<svg viewBox="0 0 380 190" class="w-full h-full"><circle cx="95" cy="95" r="46" fill="#DCFCE7" stroke="#2E8B57" stroke-width="5"/><text x="95" y="108" text-anchor="middle" font-size="44">🤔</text><path d="M150 95 L230 95" stroke="#E67E22" stroke-width="8" class="anim-dash"/><polygon points="222,82 246,95 222,108" fill="#E67E22"/><circle cx="295" cy="95" r="46" fill="#FEF9C3" stroke="#EAB308" stroke-width="5" class="anim-float"/><text x="295" y="108" text-anchor="middle" font-size="44">💡</text></svg>`
+      },
+      {
+        title: '2. ความก้าวหน้าทางวิทยาศาสตร์',
+        desc: 'การค้นพบความรู้ วัสดุใหม่ และไมโครชิปขนาดเล็กระดับนาโนเมตร ทำให้เทคโนโลยีมีขนาดเล็กลงแต่ทรงพลังมากขึ้นหลายเท่า',
+        ex: 'ตัวอย่าง: แบตเตอรี่ลิเธียมความจุสูง, ชิป AI, เส้นใยนำแสง Fiber Optic',
+        svg: `<svg viewBox="0 0 380 190" class="w-full h-full"><g class="anim-spin-slow"><ellipse cx="190" cy="95" rx="75" ry="28" fill="none" stroke="#2563EB" stroke-width="5"/><ellipse cx="190" cy="95" rx="75" ry="28" fill="none" stroke="#2E8B57" stroke-width="5" transform="rotate(60 190 95)"/><ellipse cx="190" cy="95" rx="75" ry="28" fill="none" stroke="#E67E22" stroke-width="5" transform="rotate(120 190 95)"/></g><circle cx="190" cy="95" r="18" fill="#EF4444" class="anim-pulse"/></svg>`
+      },
+      {
+        title: '3. เศรษฐกิจและสังคม',
+        desc: 'การแข่งขันทางธุรกิจทำให้ต้องผลิตสินค้าที่คุ้มค่าขึ้น รวมถึงการเข้าสู่สังคมผู้สูงอายุที่กระตุ้นเทคโนโลยีด้านการดูแลสุขภาพ',
+        ex: 'ตัวอย่าง: หุ่นยนต์ดูแลผู้สูงอายุ, นาฬิกาแจ้งเตือนหกล้ม, E-Commerce',
+        svg: `<svg viewBox="0 0 380 190" class="w-full h-full"><rect x="65" y="120" width="45" height="50" rx="8" fill="#38BDF8" class="anim-eq"/><rect x="130" y="92" width="45" height="78" rx="8" fill="#2E8B57" class="anim-eq" style="animation-delay:0.2s"/><rect x="195" y="65" width="45" height="105" rx="8" fill="#E67E22" class="anim-eq" style="animation-delay:0.4s"/><rect x="260" y="38" width="45" height="132" rx="8" fill="#7C3AED" class="anim-eq" style="animation-delay:0.1s"/></svg>`
+      },
+      {
+        title: '4. สิ่งแวดล้อมและพลังงานสะอาด',
+        desc: 'วิกฤตโลกร้อน ฝุ่น PM2.5 และทรัพยากรจำกัด ผลักดันให้ทั่วโลกเร่งพัฒนาเทคโนโลยีสีเขียวที่ลดการปล่อยก๊าซเรือนกระจก',
+        ex: 'ตัวอย่าง: รถยนต์ไฟฟ้า (EV), โซลาร์เซลล์, บรรจุภัณฑ์ย่อยสลายได้',
+        svg: `<svg viewBox="0 0 380 190" class="w-full h-full"><circle cx="190" cy="95" r="66" fill="#DCFCE7" stroke="#2E8B57" stroke-width="5"/><text x="190" y="114" text-anchor="middle" font-size="62" class="anim-float">🌍🌱</text></svg>`
+      }
+    ];
+
+    function selectS5Factor(idx) {
+      const f = s5Factors[idx];
+      document.getElementById('s5-fac-svg').innerHTML = f.svg;
+      document.getElementById('s5-fac-title').textContent = f.title;
+      document.getElementById('s5-fac-desc').textContent = f.desc;
+      document.getElementById('s5-fac-ex').textContent = f.ex;
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`s5-fac-${i}`).className = i === idx
+          ? 'p-3 rounded-2xl border-2 text-left cursor-pointer transition bg-skYellowBg border-skYellowBorder font-extrabold text-[20px] text-slate-900 shadow-sm'
+          : 'p-3 rounded-2xl border-2 text-left cursor-pointer transition bg-white border-slate-200 hover:border-skGreen font-extrabold text-[20px] text-slate-700';
+      }
+    }
+
+    let s5Cat = 'music', s5Idx = 0;
+    const s5Data = {
+      music: [
+        { year: 'พ.ศ. 2490', short: 'แผ่นเสียง', title: '1. แผ่นเสียงไวนิล', desc: 'สื่อบันทึกเสียงแอนะล็อกลงร่องแผ่นพลาสติก เล่นผ่านเข็มและเครื่องเล่นขนาดใหญ่', pro: 'เสียงอบอุ่นมีเอกลักษณ์ น่าสะสม', con: 'เครื่องใหญ่ พกพาไม่ได้ แผ่นเป็นรอยง่าย', m: [15, 55, 10], icon: '📀' },
+        { year: 'พ.ศ. 2510', short: 'เทปคาสเซต', title: '2. เทปคาสเซต', desc: 'ตลับแถบแม่เหล็กม้วนเก็บเสียง ใช้ฟังพกพาได้ผ่านเครื่องเล่น Walkman', pro: 'พกพาสะดวก อัดเสียงทับเองได้', con: 'กรอหาเพลงช้า เทปยืดและเสื่อมสภาพง่าย', m: [48, 52, 30], icon: '📼' },
+        { year: 'พ.ศ. 2525', short: 'แผ่นซีดี', title: '3. แผ่นซีดี (CD)', desc: 'แผ่นบันทึกเสียงดิจิทัลที่อ่านข้อมูลด้วยลำแสงเลเซอร์ความแม่นยำสูง', pro: 'เสียงใสคมชัด กดข้ามแทร็กได้ทันที', con: 'เก็บเพลงได้จำกัด (~15 เพลง) แผ่นเป็นรอยสะดุด', m: [62, 82, 42], icon: '💿' },
+        { year: 'พ.ศ. 2544', short: 'MP3', title: '4. เครื่องเล่น MP3', desc: 'อุปกรณ์พกพาขนาดจิ๋วที่เก็บไฟล์เพลงดิจิทัลแบบบีบอัดไว้ในหน่วยความจำ', pro: 'จุเพลงได้นับพัน พกใส่กระเป๋าเสื้อได้สบาย', con: 'ต้องเชื่อมต่อคอมพิวเตอร์เพื่อโหลดเพลงลงเครื่อง', m: [90, 88, 68], icon: '🎧' },
+        { year: 'ปัจจุบัน', short: 'สตรีมมิง', title: '5. แอปสตรีมมิง & AI', desc: 'บริการฟังเพลงออนไลน์ผ่านคลาวด์ (เช่น Spotify, YouTube Music) ที่มี AI แนะนำเพลง', pro: 'เข้าถึงเพลงทั่วโลกทันที ไม่ต้องพกแผ่น', con: 'ต้องใช้อินเทอร์เน็ตและเสียค่าสมาชิกรายเดือน', m: [99, 98, 100], icon: '🎵📱' }
+      ],
+      photo: [
+        { year: 'พ.ศ. 2430', short: 'กล้องกล่อง', title: '1. กล้องกล่องโบราณ', desc: 'กล้องตัวใหญ่ใช้แผ่นกระจกไวแสงและผงแฟลช ต้องล้างภาพในห้องมืด', pro: 'บันทึกภาพประวัติศาสตร์จริงได้เป็นครั้งแรก', con: 'หนักมาก ถ่ายช้า ต้องนิ่งนานและล้างภาพยาก', m: [12, 35, 10], icon: '📸' },
+        { year: 'พ.ศ. 2500', short: 'กล้องฟิล์ม', title: '2. กล้องฟิล์ม 35mm', desc: 'กล้องพกพาที่ใช้ม้วนฟิล์มเซลลูลอยด์รับแสง ถ่ายได้ม้วนละ 36 ภาพ', pro: 'พกง่ายขึ้น โทนสีภาพมีเสน่ห์เฉพาะตัว', con: 'ไม่เห็นภาพทันที เสียค่าฟิล์มและค่าล้างอัด', m: [55, 70, 35], icon: '🎞️' },
+        { year: 'พ.ศ. 2545', short: 'ดิจิทัล', title: '3. กล้องดิจิทัล DSLR', desc: 'กล้องที่ใช้เซ็นเซอร์รับภาพดิจิทัลและบันทึกไฟล์ลงการ์ดความจำ', pro: 'ดูภาพและลบถ่ายใหม่ได้ทันที ความคมชัดสูงมาก', con: 'ตัวกล้องและเลนส์มีน้ำหนักมาก ราคาค่อนข้างสูง', m: [75, 95, 72], icon: '📷' },
+        { year: 'ปัจจุบัน', short: 'มือถือ AI', title: '4. กล้องสมาร์ทโฟน AI', desc: 'กล้องขนาดจิ๋วในมือถือที่ผสาน AI ปรับแสง ลบคน และถ่ายกลางคืนคมชัด', pro: 'พกติดตัวตลอด ถ่ายสวยง่ายและแชร์ได้ใน 1 วินาที', con: 'แบตเตอรี่หมดไวและอาจถูกนำไปปลอมแปลงภาพง่าย', m: [100, 96, 100], icon: '📱✨' }
+      ],
+      phone: [
+        { year: 'พ.ศ. 2526', short: 'กระดูกหมา', title: '1. มือถือยุคแรก (1G)', desc: 'โทรศัพท์ไร้สายระบบแอนะล็อกรุ่นบุกเบิก ขนาดใหญ่หนักเกือบ 1 กิโลกรัม', pro: 'โทรออก-รับสายนอกสถานที่ได้เป็นครั้งแรก', con: 'หนักมาก แบตอยู่ได้ไม่ถึงชั่วโมงและราคาแพงมาก', m: [20, 25, 20], icon: '📞' },
+        { year: 'พ.ศ. 2540', short: 'ปุ่มกด SMS', title: '2. มือถือปุ่มกด (2G)', desc: 'โทรศัพท์มือถือระบบดิจิทัลขนาดกะทัดรัด รองรับการโทรและส่งข้อความ SMS', pro: 'ทนทาน แบตอึดอยู่ได้หลายวัน ใช้งานง่าย', con: 'หน้าจอเล็กมาก เข้าถึงอินเทอร์เน็ตได้จำกัด', m: [65, 50, 50], icon: '📟' },
+        { year: 'พ.ศ. 2550', short: 'จอสัมผัส', title: '3. สมาร์ทโฟน 3G/4G', desc: 'โทรศัพท์หน้าจอสัมผัสที่ติดตั้งแอปพลิเคชัน ถ่ายภาพ และท่องเว็บได้ครบ', pro: 'รวมกล้อง แผนที่ และคอมพิวเตอร์ไว้ในเครื่องเดียว', con: 'ต้องชาร์จไฟทุกวันและเริ่มเกิดปัญหาติดหน้าจอ', m: [90, 85, 88], icon: '📱' },
+        { year: 'ปัจจุบัน', short: 'AI จอพับ', title: '4. สมาร์ทโฟน 5G & AI', desc: 'สมาร์ทโฟนความเร็วสูง จอพับได้ มี AI แปลภาษาสดและสั่งงานอุปกรณ์ IoT', pro: 'ทำงานแทนคอมพิวเตอร์ได้ เชื่อมต่อไร้พรมแดน', con: 'ราคาสูง เสี่ยงภัยไซเบอร์ และสร้างขยะ E-waste', m: [99, 98, 100], icon: '🤖📱' }
+      ],
+      energy: [
+        { year: 'พ.ศ. 2320', short: 'ถ่านหิน', title: '1. ถ่านหินและไอน้ำ', desc: 'การเผาถ่านหินต้มน้ำสร้างแรงดันไอน้ำขับเคลื่อนเครื่องจักรโรงงานและรถไฟ', pro: 'ให้พลังงานมหาศาล จุดเริ่มต้นยุคอุตสาหกรรม', con: 'ปล่อยควันพิษ ฝุ่น PM2.5 และก๊าซเรือนกระจกสูงมาก', m: [30, 50, 15], icon: '🪨🔥' },
+        { year: 'พ.ศ. 2440', short: 'น้ำมัน', title: '2. น้ำมันปิโตรเลียม', desc: 'เชื้อเพลิงฟอสซิลเหลวที่ให้พลังงานสูงสำหรับรถยนต์ เรือ และเครื่องบิน', pro: 'เติมง่าย ให้กำลังขับเคลื่อนสูง ขนส่งสะดวก', con: 'เป็นทรัพยากรใช้แล้วหมดไป ราคาผันผวนและก่อโลกร้อน', m: [65, 80, 25], icon: '⛽' },
+        { year: 'พ.ศ. 2550', short: 'โซลาร์/ลม', title: '3. พลังงานหมุนเวียน', desc: 'การผลิตไฟฟ้าจากแสงอาทิตย์และแรงลมด้วยแผงโซลาร์เซลล์และกังหันลม', pro: 'สะอาด ลดคาร์บอน ผลิตไฟฟ้าใช้เองที่บ้านได้', con: 'ขึ้นอยู่กับสภาพอากาศ ต้องมีแบตเตอรี่สำรองไฟ', m: [85, 86, 92], icon: '☀️💨' },
+        { year: 'อนาคต', short: 'กรีน/ฟิวชัน', title: '4. แบตยุคใหม่ & ฟิวชัน', desc: 'พลังงานสะอาด 100% จากปฏิกิริยานิวเคลียร์ฟิวชันและแบตเตอรี่ความจุสูง', pro: 'พลังงานไร้ขีดจำกัด ปลอดภัยและไร้มลพิษ 100%', con: 'ต้องใช้เงินลงทุนวิจัยและเทคโนโลยีขั้นสูงมาก', m: [96, 99, 100], icon: '⚡🌍' }
+      ]
+    };
+
+    function setS5Cat(cat) {
+      s5Cat = cat; s5Idx = 0;
+      ['music','photo','phone','energy'].forEach(k => {
+        document.getElementById(`s5-cat-${k}`).className = k === cat
+          ? 'py-2.5 px-2 rounded-2xl font-extrabold text-[20px] cursor-pointer transition bg-skOrange text-white shadow-sm'
+          : 'py-2.5 px-2 rounded-2xl font-extrabold text-[20px] cursor-pointer transition bg-white border-2 border-skOrangeBorder text-skOrangeDark hover:bg-orange-50';
+      });
+      renderS5Timeline();
+    }
+    function selectS5Era(i) { s5Idx = i; renderS5Timeline(); }
+
+    function renderS5Timeline() {
+      const list = s5Data[s5Cat];
+      const item = list[s5Idx];
+      const slider = document.getElementById('s5-tl-slider');
+      slider.max = list.length - 1;
+      slider.value = s5Idx;
+      const pct = list.length > 1 ? (s5Idx / (list.length - 1)) * 100 : 0;
+      document.getElementById('s5-tl-progress').style.width = `calc(${pct}% - 32px)`;
+
+      document.getElementById('s5-tl-nodes').innerHTML = list.map((it, idx) => `
+        <button onclick="selectS5Era(${idx})" class="flex flex-col items-center gap-1 cursor-pointer group px-1">
+          <div class="w-11 h-11 rounded-full border-[3.5px] flex items-center justify-center font-extrabold text-[19px] transition ${idx === s5Idx ? 'bg-skOrange border-skYellow text-white shadow-md scale-105' : (idx < s5Idx ? 'bg-skOrange border-skOrange text-white' : 'bg-white border-slate-300 text-slate-500 group-hover:border-skOrange')}">${idx + 1}</div>
+          <span class="px-2.5 py-0.5 rounded-full text-[17px] font-extrabold leading-none ${idx === s5Idx ? 'bg-skOrange text-white' : 'text-slate-600'}">${it.year}</span>
+          <span class="text-[18px] font-extrabold leading-tight ${idx === s5Idx ? 'text-slate-900' : 'text-slate-500'}">${it.short}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('s5-svg-stage').innerHTML = `<div class="w-32 h-32 max-h-full aspect-square rounded-3xl bg-skOrangeBg border-4 border-skOrangeBorder flex items-center justify-center text-[64px] leading-none anim-float">${item.icon}</div>`;
+      document.getElementById('s5-era-badge').textContent = `${item.year} (${s5Idx + 1}/${list.length})`;
+      document.getElementById('s5-era-title').textContent = item.title;
+      document.getElementById('s5-era-desc').textContent = item.desc;
+      document.getElementById('s5-era-pro').textContent = item.pro;
+      document.getElementById('s5-era-con').textContent = item.con;
+      [1,2,3].forEach((n, idx) => {
+        document.getElementById(`s5-m${n}-val`).textContent = `${item.m[idx]}%`;
+        document.getElementById(`s5-m${n}-bar`).style.width = `${item.m[idx]}%`;
+      });
+    }
+
+    // =========================================================
+    // 8. SLIDE 6: ACCORDION 4 PILLARS + FACT-CHECK 5 CASES (WITH DECOYS)
+    // =========================================================
+    let s6OpenAcc = 0;
+    const s6Pillars = [
+      { title: '1. ตรวจสอบข้อมูลและสื่อ (Media Literacy)', desc: 'แยกแยะข่าวปลอม (Fake News) และคลิปปลอมจาก AI (Deepfake) ไม่เชื่อหรือแชร์ต่อทันที', icon: '🔍📰', caption: 'ตรวจสอบแหล่งข่าวทางการก่อนแชร์เสมอ', photo: 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=600&q=80' },
+      { title: '2. ความปลอดภัยและความเป็นส่วนตัว', desc: 'ปกป้องรหัสผ่าน OTP เลขบัตรประชาชน และไม่คลิกลิงก์แปลกปลอมจากมิจฉาชีพ', icon: '🔐🛡️', caption: 'ตั้งรหัสผ่านรัดกุมและเปิด 2FA ทุกบัญชี', photo: 'https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=600&q=80' },
+      { title: '3. จริยธรรมและลิขสิทธิ์ดิจิทัล', desc: 'ให้เครดิตเจ้าของผลงาน ไม่คัดลอกงานผู้อื่น และไม่กลั่นแกล้งออนไลน์ (Cyberbullying)', icon: '⚖️©️', caption: 'เคารพลิขสิทธิ์และใช้สื่ออย่างสร้างสรรค์', photo: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=600&q=80' },
+      { title: '4. รับมือผลกระทบสังคมและ AI', desc: 'ลดขยะอิเล็กทรอนิกส์ (E-waste) แบ่งเวลาหน้าจอ และพัฒนาทักษะทำงานร่วมกับ AI', icon: '♻️🤖', caption: 'ใช้ AI เป็นผู้ช่วย ไม่ใช่พึ่งพาโดยไม่คิด', photo: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=600&q=80' }
+    ];
+
+    function toggleS6Acc(idx) {
+      s6OpenAcc = s6OpenAcc === idx ? -1 : idx;
+      renderS6Accordion();
+    }
+
+    function renderS6Accordion() {
+      document.getElementById('s6-accordion').innerHTML = s6Pillars.map((p, i) => {
+        const isOpen = s6OpenAcc === i;
+        return `
+          <div class="acc-item ${isOpen ? 'open flex-1' : ''} bg-white rounded-2xl border-2 ${isOpen ? 'border-skGreen shadow-md' : 'border-skGreenBorder'} p-4 transition-all flex flex-col justify-center">
+            <button onclick="toggleS6Acc(${i})" class="w-full flex items-center justify-between text-left cursor-pointer">
+              <div class="flex items-center gap-3.5">
+                <span class="num-circle-green">${i + 1}</span>
+                <span class="text-[22px] font-extrabold text-skGreenDark">${p.title.replace(/^\d+\.\s*/, '')}</span>
+              </div>
+              <span class="text-[22px] font-extrabold text-skGreen transition-transform ${isOpen ? 'rotate-180' : ''}">▼</span>
+            </button>
+            <div class="acc-body">
+              <div class="flex flex-col gap-3 bg-skGreenBg rounded-2xl p-4 border border-skGreenBorder">
+                <div class="w-full h-[165px] rounded-xl overflow-hidden bg-white border-2 border-skGreenBorder relative">
+                  <img src="${p.photo}" alt="${p.title}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <div class="hidden w-full h-full items-center justify-center text-[54px] bg-white">${p.icon}</div>
+                  <span class="absolute bottom-2 left-2 px-3 py-1 rounded-lg bg-slate-900/75 text-white text-[15px] font-bold">💡 ${p.caption}</span>
+                </div>
+                <p class="text-[20px] font-bold text-slate-800 m-0 leading-snug">${p.desc}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    let s6CaseIdx = 0, s6Found = new Set(), s6WrongMsg = '';
+    const s6Cases = [
+      {
+        title: 'เคส 1: คลิป Deepfake ชวนลงทุน', desc: 'คลิปคนดังอ้างโอน 1,000 ได้คืน 10,000 ใน 2 ชม.',
+        advice: '✅ รับมือ: สงสัยว่าเป็น AI Deepfake ห้ามโอนเงิน และเช็กจากเพจทางการเท่านั้น',
+        phoneTxt: '🎭 คลิปคนดังชวนโอน 1,000 ได้ 10,000 ภายใน 2 ชม.!',
+        options: [
+          { txt: 'ปากขยับไม่ตรงจังหวะเสียงและน้ำเสียงแข็งทื่อ', isFlag: true },
+          { txt: 'คลิปวิดีโอมีความคมชัดระดับ HD เต็มหน้าจอ', isFlag: false },
+          { txt: 'การันตีผลตอบแทนสูงเกินจริง (10 เท่าใน 2 ชม.)', isFlag: true },
+          { txt: 'ผู้พูดสวมใส่เสื้อสูทสีเข้มดูสุภาพเรียบร้อย', isFlag: false },
+          { txt: 'โพสต์จากเพจปลอมเพิ่งสร้างใหม่ ไม่มีเครื่องหมายยืนยัน', isFlag: true }
+        ]
+      },
+      {
+        title: 'เคส 2: SMS พัสดุตกค้าง (Phishing)', desc: 'ข้อความส่งลิงก์ bit.ly ให้กรอกข้อมูลและ OTP เพื่อรับพัสดุ',
+        advice: '✅ รับมือ: ลบทิ้งทันที ห้ามคลิกลิงก์ เช็กสถานะผ่านแอปขนส่งทางการโดยตรง',
+        phoneTxt: '📦 พัสดุตกค้าง! กด bit.ly/xxx กรอก OTP ภายใน 1 ชม.',
+        options: [
+          { txt: 'ใช้ลิงก์ย่อ URL แปลกปลอม ไม่ใช่เว็บทางการบริษัทขนส่ง', isFlag: true },
+          { txt: 'ข้อความถูกส่งเข้ามาในช่วงเวลากลางวัน', isFlag: false },
+          { txt: 'หลอกให้กรอกเลขบัตรประชาชนและรหัส OTP', isFlag: true },
+          { txt: 'มีการใช้อิโมจิรูปกล่องพัสดุในข้อความ', isFlag: false },
+          { txt: 'ไม่ระบุเลขพัสดุและชื่อผู้ส่ง ทั้งที่เราไม่ได้สั่งของ', isFlag: true }
+        ]
+      },
+      {
+        title: 'เคส 3: ข่าวปลอมสูตรรักษาโรค', desc: 'แชร์ในแชทกลุ่มว่าดื่มน้ำมะนาวโซดา 3 วันหายขาดโรคร้าย รีบแชร์!',
+        advice: '✅ รับมือ: ตรวจสอบจากกรมอนามัยหรือศูนย์ต่อต้านข่าวปลอม และไม่ส่งต่อ',
+        phoneTxt: '🍋 ดื่มมะนาวโซดา 3 วันหายขาด 100% รีบแชร์ให้ครบ 10 กลุ่ม!',
+        options: [
+          { txt: 'ไม่มีชื่อแพทย์ งานวิจัย หรือหน่วยงานสาธารณสุขรับรอง', isFlag: true },
+          { txt: 'ใช้วัตถุดิบใกล้ตัวที่หาซื้อได้ตามตลาดทั่วไป', isFlag: false },
+          { txt: 'กล่าวอ้างเกินจริงว่า “หายขาด 100% ใน 3 วัน”', isFlag: true },
+          { txt: 'ข้อความเขียนด้วยภาษาไทยที่อ่านเข้าใจง่าย', isFlag: false },
+          { txt: 'เร่งเร้าให้ “รีบแชร์ต่อ” เพื่อกระจายข่าวลืออย่างรวดเร็ว', isFlag: true }
+        ]
+      },
+      {
+        title: 'เคส 4: แชทเพื่อนยืมเงิน + เสียง AI', desc: 'แชทเพื่อนสนิทขอยืมเงินด่วน โอนเข้าบัญชีคนอื่น พร้อมคลิปเสียงสั้น ๆ',
+        advice: '✅ รับมือ: โทรกลับเบอร์จริงหรือวิดีโอคอลเช็กตัวตนก่อนโอนทุกครั้ง',
+        phoneTxt: '🗣️ เพื่อนทักขอยืม 3,000 ด่วน! โอนเข้าบัญชีชื่อคนอื่นก่อนนะ',
+        options: [
+          { txt: 'ชื่อบัญชีปลายทางไม่ใช่ชื่อจริงของเพื่อนสนิท', isFlag: true },
+          { txt: 'ใช้รูปโปรไฟล์เดียวกับบัญชีของเพื่อนที่เราคุ้นเคย', isFlag: false },
+          { txt: 'คลิปเสียงพูดจาแข็งทื่อไม่เป็นธรรมชาติ (อาจเป็น Voice Cloning)', isFlag: true },
+          { txt: 'ส่งข้อความผ่านแอปแชทที่ใช้งานเป็นประจำ', isFlag: false },
+          { txt: 'เร่งรัดให้รีบโอนทันทีและปฏิเสธการวิดีโอคอลคุยกัน', isFlag: true }
+        ]
+      },
+      {
+        title: 'เคส 5: แอปดูดเงิน / แจกเครดิตฟรี', desc: 'โฆษณาให้โหลดไฟล์ .APK นอกสโตร์เพื่อรับเงินฟรีและขอสิทธิ์ควบคุมเครื่อง',
+        advice: '✅ รับมือ: ดาวน์โหลดแอปจาก App Store / Play Store เท่านั้น ห้ามลงไฟล์ APK แปลกปลอม',
+        phoneTxt: '🎁 โหลดไฟล์ AppFree.apk รับฟรี 5,000 บ. กดอนุญาตควบคุมหน้าจอ!',
+        options: [
+          { txt: 'ให้ดาวน์โหลดไฟล์ .APK นอก Play Store / App Store', isFlag: true },
+          { txt: 'แอปมีขนาดไฟล์ไม่ใหญ่มาก ดาวน์โหลดได้เร็ว', isFlag: false },
+          { txt: 'ขอสิทธิ์เข้าถึงการควบคุมหน้าจอ (Accessibility) และอ่าน SMS', isFlag: true },
+          { txt: 'หน้าโฆษณาออกแบบด้วยสีสันสดใสสะดุดตา', isFlag: false },
+          { txt: 'ล่อลวงด้วยของรางวัลหรือเงินแจกฟรีที่สูงผิดปกติ', isFlag: true }
+        ]
+      }
+    ];
+
+    function selectS6Case(idx) {
+      s6CaseIdx = idx; s6Found = new Set(); s6WrongMsg = '';
+      for (let i = 0; i < 5; i++) {
+        document.getElementById(`s6-case-${i}`).className = i === idx
+          ? 'py-2.5 px-2 rounded-2xl border-2 font-extrabold text-[17px] cursor-pointer transition bg-skOrange text-white border-skOrange shadow-sm'
+          : 'py-2.5 px-2 rounded-2xl border-2 font-extrabold text-[17px] cursor-pointer transition bg-white text-slate-700 border-skOrangeBorder hover:bg-orange-50';
+      }
+      renderS6Case();
+    }
+
+    function clickS6Option(optIdx) {
+      const opt = s6Cases[s6CaseIdx].options[optIdx];
+      if (opt.isFlag) {
+        s6Found.add(optIdx);
+        s6WrongMsg = '';
+      } else {
+        s6WrongMsg = '⚠️ อันนั้นเป็น “ตัวเลือกหลอก” (ข้อเท็จจริงปกติ ไม่ใช่จุดพิรุธ) ลองวิเคราะห์ข้ออื่นดูนะครับ!';
+      }
+      renderS6Case();
+    }
+
+    function renderS6Case() {
+      const c = s6Cases[s6CaseIdx];
+      document.getElementById('s6-phone-svg').innerHTML = `
+        <div class="w-full h-full bg-slate-800 rounded-2xl p-4 flex flex-col items-center justify-center text-center border-2 border-slate-600">
+          <div class="text-[54px] mb-3 anim-float">${c.phoneTxt.slice(0,2)}</div>
+          <div class="text-[20px] font-extrabold text-amber-300 leading-snug">${c.phoneTxt.slice(2)}</div>
+          <div class="mt-4 px-3 py-1 rounded-full bg-rose-600/90 text-white text-[15px] font-bold anim-pulse">กำลังสแกนหาจุดพิรุธ...</div>
+        </div>`;
+      document.getElementById('s6-case-title').textContent = c.title;
+      document.getElementById('s6-case-desc').textContent = c.desc;
+      document.getElementById('s6-found-count').textContent = `พบ ${s6Found.size} / 3 จุด`;
+
+      const done = s6Found.size === 3;
+      const shield = document.getElementById('s6-shield-overlay');
+      shield.classList.toggle('hidden', !done);
+      shield.classList.toggle('flex', done);
+      document.getElementById('s6-laser').style.display = done ? 'none' : 'block';
+
+      document.getElementById('s6-clues-list').innerHTML = c.options.map((o, i) => {
+        const hit = s6Found.has(i);
+        return `
+          <button onclick="clickS6Option(${i})" class="w-full py-2.5 px-3.5 rounded-xl border-2 text-left transition cursor-pointer flex items-center gap-3 ${hit ? 'bg-emerald-50 border-skGreen text-skGreenDark' : 'bg-white border-slate-200 hover:border-skOrange text-slate-800'}">
+            <span class="text-[20px] shrink-0">${hit ? '✅' : '🔎'}</span>
+            <span class="text-[18px] font-bold leading-snug">${o.txt}</span>
+          </button>`;
+      }).join('');
+
+      const adv = document.getElementById('s6-advice-box');
+      if (done) {
+        adv.className = 'rounded-2xl p-3.5 border-2 bg-emerald-50 border-skGreen text-[18px] font-extrabold text-skGreenDark';
+        adv.textContent = c.advice;
+      } else if (s6WrongMsg) {
+        adv.className = 'rounded-2xl p-3.5 border-2 bg-rose-50 border-rose-400 text-[18px] font-extrabold text-rose-700 anim-shake';
+        adv.textContent = s6WrongMsg;
+      } else {
+        adv.className = 'rounded-2xl p-3.5 border-2 bg-skYellowBg border-skYellowBorder text-[18px] font-bold text-slate-800';
+        adv.textContent = '👆 เลือกเฉพาะ “จุดพิรุธจริง” ให้ครบ 3 ข้อ (ระวังตัวเลือกหลอก 2 ข้อ!)';
+      }
+    }
+
+    // =========================================================
+    // 9. SLIDE 7: 8 CAREERS × 3 ERAS (BEFORE / CURRENT / FUTURE)
+    // =========================================================
+    let s7JobIdx = 0, s7Mode = 'after';
+    const s7Jobs = [
+      {
+        name: '🌾 เกษตรกร',
+        before: 'รดน้ำและพ่นปุ๋ยด้วยแรงงานคน คาดเดาอากาศเอง ผลผลิตไม่แน่นอน',
+        after: 'ใช้โดรนพ่นปุ๋ยและระบบ Smart Farm สั่งรดน้ำวัดความชื้นผ่านมือถือ',
+        future: 'ฟาร์มแนวตั้งอัตโนมัติ (Vertical Farm) ควบคุมด้วย AI และหุ่นยนต์เก็บเกี่ยว 24 ชม.',
+        icons: ['🪣🌱', '🚁📱', '🤖🏢'],
+        stats: { before: [28,35,25], after: [88,88,82], future: [99,98,96] }
+      },
+      {
+        name: '🩺 แพทย์/พยาบาล',
+        before: 'จดประวัติลงแฟ้มกระดาษ ผู้ป่วยต้องเดินทางไกลมารอคิวตรวจที่โรงพยาบาล',
+        after: 'ใช้ระบบแพทย์ทางไกล (Telemedicine) และ AI ช่วยอ่านฟิล์มเอกซเรย์คัดกรอง',
+        future: 'หุ่นยนต์ผ่าตัดทางไกลผ่าน 6G และนาโนบอทตรวจรักษาระดับเซลล์เฉพาะบุคคล',
+        icons: ['📋⏳', '🤖🩻', '🧬🦾'],
+        stats: { before: [35,62,30], after: [90,94,82], future: [99,99,95] }
+      },
+      {
+        name: '🎨 นักออกแบบ',
+        before: 'วาดแบบบนกระดาษไข ปั้นหุ่นต้นแบบด้วยมือ แก้ไขยากและใช้เวลานาน',
+        after: 'ออกแบบ 3 มิติ (CAD) และพิมพ์ชิ้นงานต้นแบบทันทีด้วยเครื่อง 3D Printer',
+        future: 'ออกแบบในโลกเสมือน Spatial AR ร่วมกับ Generative AI สร้างต้นแบบเรียลไทม์',
+        icons: ['✏️📐', '🖨️🧊', '🥽✨'],
+        stats: { before: [30,52,32], after: [90,93,85], future: [98,98,95] }
+      },
+      {
+        name: '🛒 พ่อค้าแม่ค้า',
+        before: 'จดบัญชีมือ คิดเงินด้วยเครื่องคิดเลข ไม่รู้สต็อกคงเหลือ ขายได้แค่หน้าร้าน',
+        after: 'ใช้ระบบ POS สแกนบาร์โค้ดตัดสต็อกอัตโนมัติ และขายออนไลน์ E-Commerce',
+        future: 'ร้านค้าไร้แคชเชียร์ (AI Vision) และโดรนส่งสินค้าอัตโนมัติถึงหน้าบ้านใน 15 นาที',
+        icons: ['📒🧮', '💳📊', '🏪🚁'],
+        stats: { before: [32,45,35], after: [92,95,86], future: [99,99,96] }
+      },
+      {
+        name: '👩‍🏫 ครู/อาจารย์',
+        before: 'สอนด้วยกระดานดำชอล์ก หนังสือเรียนอย่างเดียว และตรวจข้อสอบด้วยมือ',
+        after: 'ใช้สื่อจำลอง 3 มิติ AR/VR เกมตอบคำถาม (Gamification) และ AI ช่วยออกแบบสื่อ',
+        future: 'ห้องเรียนโฮโลแกรมจำลองสถานที่จริง พร้อม AI Tutor ปรับบทเรียนรายบุคคล',
+        icons: ['🏫🖍️', '💻🎮', '🌌🧠'],
+        stats: { before: [38,58,35], after: [90,90,85], future: [98,97,94] }
+      },
+      {
+        name: '👷 วิศวกรก่อสร้าง',
+        before: 'ใช้พิมพ์เขียวกระดาษ คุมงานหน้างานด้วยสายตา และใช้แรงงานก่ออิฐฉาบปูน',
+        after: 'ใช้แบบจำลองอาคาร 3 มิติ (BIM) และโดรนสแกนพื้นที่ตรวจสอบความคืบหน้า',
+        future: 'เครื่องพิมพ์ 3 มิติขนาดยักษ์พิมพ์บ้านทั้งหลังด้วยคอนกรีตอัจฉริยะใน 48 ชม.',
+        icons: ['🧱📏', '🏗️📐', '🤖🏠'],
+        stats: { before: [30,55,28], after: [88,92,82], future: [98,98,95] }
+      },
+      {
+        name: '👨‍🍳 เชฟ/ร้านอาหาร',
+        before: 'จดออร์เดอร์กระดาษ คำนวณวัตถุดิบด้วยการกะประมาณ ทำให้ของเหลือทิ้งมาก',
+        after: 'รับออร์เดอร์ผ่านแท็บเล็ต ระบบจัดการครัว (KDS) และแอปเดลิเวอรี',
+        future: 'แขนกลหุ่นยนต์ช่วยปรุงรสแม่นยำ และ AI วิเคราะห์โภชนาการอาหารเฉพาะบุคคล',
+        icons: ['🍳📝', '📱🛵', '🦾🥗'],
+        stats: { before: [40,60,35], after: [89,90,84], future: [97,97,93] }
+      },
+      {
+        name: '💼 นักบัญชี/การเงิน',
+        before: 'ลงบัญชีด้วยสมุดเล่มใหญ่ ใช้ลูกคิดและเครื่องคิดเลข ตรวจสอบย้อนหลังลำบาก',
+        after: 'ใช้โปรแกรมบัญชีคลาวด์ สแกนใบเสร็จอัตโนมัติ และยื่นภาษีออนไลน์ e-Filing',
+        future: 'ระบบ Blockchain ตรวจสอบธุรกรรมโปร่งใสเรียลไทม์ และ AI วิเคราะห์ความเสี่ยงการลงทุน',
+        icons: ['📚🧮', '💻☁️', '⛓️🤖'],
+        stats: { before: [25,50,30], after: [92,95,88], future: [99,99,97] }
+      }
+    ];
+
+    function selectJob(idx) { s7JobIdx = idx; renderS7(); }
+    function setS7Mode(m) { s7Mode = m; renderS7(); }
+
+    function renderS7() {
+      document.getElementById('s7-job-grid').innerHTML = s7Jobs.map((j, i) => `
+        <button onclick="selectJob(${i})" class="py-2.5 px-3 rounded-2xl border-2 font-extrabold text-[19px] cursor-pointer transition ${i===s7JobIdx ? 'bg-skGreen text-white border-skGreen shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-skGreen'}">
+          ${j.name}
+        </button>
+      `).join('');
+
+      const j = s7Jobs[s7JobIdx];
+      const modeMap = { before: { idx: 0, label: 'เมื่อก่อน (ดั้งเดิม)', color: 'bg-skOrangeBg border-skOrangeBorder text-skOrangeDark' },
+                        after:  { idx: 1, label: 'ยุคใหม่ (ปัจจุบัน)', color: 'bg-skGreenBg border-skGreenBorder text-skGreenDark' },
+                        future: { idx: 2, label: 'อนาคต (Future)', color: 'bg-skPurpleBg border-skPurpleBorder text-skPurple' } };
+      const cur = modeMap[s7Mode];
+
+      ['before','after','future'].forEach(m => {
+        const b = document.getElementById(`s7-mode-${m}`);
+        if (m === s7Mode) {
+          b.className = m==='before' ? 'py-2.5 px-2 rounded-2xl border-2 font-extrabold text-[19px] cursor-pointer transition bg-skOrange text-white border-skOrange shadow-sm'
+                      : m==='after'  ? 'py-2.5 px-2 rounded-2xl border-2 font-extrabold text-[19px] cursor-pointer transition bg-skGreen text-white border-skGreen shadow-sm'
+                      : 'py-2.5 px-2 rounded-2xl border-2 font-extrabold text-[19px] cursor-pointer transition bg-skPurple text-white border-skPurple shadow-sm';
+        } else {
+          b.className = 'py-2.5 px-2 rounded-2xl border-2 font-extrabold text-[19px] cursor-pointer transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+        }
+      });
+
+      document.getElementById('s7-scene-pill').textContent = `ภาพจำลอง: ${j.name} — ${cur.label}`;
+      document.getElementById('s7-svg-stage').innerHTML = `
+        <div class="w-full h-full rounded-2xl border-2 ${cur.color} flex flex-col items-center justify-center p-6 text-center">
+          <div class="text-[96px] leading-none mb-4 anim-float">${j.icons[cur.idx]}</div>
+          <div class="text-[26px] font-extrabold text-skCharcoal">${j.name} (${cur.label})</div>
+          <p class="text-[21px] font-semibold text-slate-700 mt-2 max-w-xl leading-snug m-0">${j[s7Mode]}</p>
+        </div>`;
+
+      document.getElementById('s7-desc-before').textContent = j.before;
+      document.getElementById('s7-desc-after').textContent = j.after;
+      document.getElementById('s7-desc-future').textContent = j.future;
+      document.getElementById('s7-mode-label').textContent = cur.label;
+
+      const st = j.stats[s7Mode];
+      [1,2,3].forEach((n, idx) => {
+        document.getElementById(`s7-g${n}-txt`).textContent = `${st[idx]}%`;
+        document.getElementById(`s7-g${n}-bar`).style.width = `${st[idx]}%`;
+      });
+    }
+
+    // =========================================================
+    // 10. SLIDE 8: 20-QUESTION EXAM (PASSCODE: krugof)
+    //     Q1-5: Easy MCQ | Q6-15: Hard MCQ | Q16-20: Drag & Drop
+    // =========================================================
+    let quizUnlocked = false;
+    function unlockQuiz() {
+      const inp = document.getElementById('quiz-pass-input');
+      const err = document.getElementById('quiz-pass-err');
+      const card = document.getElementById('quiz-lock-card');
+      if (inp.value.trim().toLowerCase() === 'krugof') {
+        quizUnlocked = true;
+        document.getElementById('quiz-lock-screen').classList.add('hidden');
+        const mainW = document.getElementById('quiz-main-wrapper');
+        mainW.classList.remove('hidden');
+        mainW.classList.add('flex');
+        renderQuizStep();
+      } else {
+        err.classList.remove('hidden');
+        card.classList.remove('anim-shake');
+        void card.offsetWidth;
+        card.classList.add('anim-shake');
+        inp.value = '';
+        inp.focus();
+      }
+    }
+
+    const mcqData = [
+      // --- EASY 5 QUESTIONS (Q1-Q5) ---
+      { diff: 'easy', topic: 'ความเป็นมาของเทคโนโลยี', q: '1. ข้อใดอธิบายความหมายของ “เทคโนโลยี” ได้ถูกต้องที่สุด?', opts: ['อุปกรณ์ที่ต้องเสียบปลั๊กไฟฟ้าเท่านั้น', 'สิ่งที่มนุษย์สร้างหรือพัฒนาขึ้น ทั้งชิ้นงานและวิธีการ เพื่อแก้ปัญหาหรือเพิ่มความสามารถ', 'คอมพิวเตอร์และสมาร์ทโฟนในยุคปัจจุบันเท่านั้น', 'ปรากฏการณ์ที่เกิดขึ้นเองตามธรรมชาติ'], ans: 1, exp: 'เทคโนโลยีครอบคลุมทั้งชิ้นงาน (Product) และวิธีการ (Process) ที่มนุษย์พัฒนาขึ้นเพื่อแก้ปัญหาและอำนวยความสะดวก' },
+      { diff: 'easy', topic: 'กระบวนการทำงาน (IPOF)', q: '2. ในการทำงานของหม้อหุงข้าวไฟฟ้า “ข้าวสาร น้ำสะอาด และพลังงานไฟฟ้า” จัดเป็นองค์ประกอบใด?', opts: ['ตัวป้อน (Input)', 'กระบวนการ (Process)', 'ผลผลิต (Output)', 'ข้อมูลย้อนกลับ (Feedback)'], ans: 0, exp: 'วัตถุดิบและพลังงานที่ป้อนเข้าสู่ระบบเพื่อให้เริ่มทำงาน จัดเป็นตัวป้อน (Input)' },
+      { diff: 'easy', topic: 'ระบบทางเทคโนโลยี', q: '3. ข้อใดคือหัวใจสำคัญที่สุดของ “ระบบทางเทคโนโลยี”?', opts: ['ต้องมีราคาแพงและนำเข้าจากต่างประเทศ', 'องค์ประกอบทุกส่วนต้องทำงานเชื่อมโยงสัมพันธ์กันเพื่อให้บรรลุเป้าหมาย', 'ต้องมีหน้าจอสัมผัสทุกชนิด', 'แต่ละชิ้นส่วนทำงานแยกกันโดยไม่ต้องพึ่งพากัน'], ans: 1, exp: 'ระบบคือการทำงานร่วมกันอย่างสัมพันธ์ขององค์ประกอบย่อย หากส่วนใดชำรุดระบบจะไม่สมบูรณ์' },
+      { diff: 'easy', topic: 'การรู้เท่าทันเทคโนโลยี', q: '4. เมื่อได้รับ SMS แปลกปลอมส่งลิงก์ให้กรอกรหัส OTP เพื่อรับรางวัล ควรปฏิบัติอย่างไร?', opts: ['รีบกดลิงก์และกรอกข้อมูลทันที', 'ส่งต่อให้เพื่อนทุกคนช่วยกันกด', 'ลบข้อความทิ้งและไม่กดลิงก์ เพราะอาจเป็น Phishing ของมิจฉาชีพ', 'โอนเงินค่าธรรมเนียมไปยืนยันตัวตนก่อน'], ans: 2, exp: 'ลิงก์ที่หลอกขอรหัส OTP และข้อมูลส่วนตัวคือ Phishing ควรลบทิ้งและไม่คลิกลิงก์เด็ดขาด' },
+      { diff: 'easy', topic: 'การปรับใช้กับวิชาชีพ', q: '5. เกษตรกรนำ “โดรนเกษตร” มาช่วยพ่นปุ๋ยและสำรวจแปลงนา มีประโยชน์หลักในข้อใด?', opts: ['ทำให้ต้องจ้างแรงงานคนเพิ่มขึ้นหลายเท่า', 'ทุ่นแรง ประหยัดเวลา และลดความเสี่ยงการสัมผัสสารเคมีโดยตรง', 'ทำให้ไม่ต้องใช้น้ำในการเพาะปลูกอีกต่อไป', 'ใช้แทนดินในการปลูกพืชได้'], ans: 1, exp: 'โดรนเกษตรช่วยลดภาระแรงงาน พ่นได้รวดเร็วสม่ำเสมอ และลดอันตรายจากสารเคมีต่อเกษตรกร' },
+
+      // --- HARD 10 QUESTIONS (Q6-Q15) ---
+      { diff: 'hard', topic: 'ความเป็นมาของเทคโนโลยี', q: '6. เกษตรกรคิดค้น “วิธีปลูกพืชหมุนเวียนเพื่อฟื้นฟูแร่ธาตุในดิน” โดยไม่ได้สร้างเครื่องจักรใหม่ สิ่งนี้จัดเป็นเทคโนโลยีหรือไม่ เพราะเหตุใด?', opts: ['ไม่เป็น เพราะไม่มีอุปกรณ์หรือเครื่องจักรกล', 'ไม่เป็น เพราะไม่ได้ใช้พลังงานไฟฟ้า', 'เป็น เพราะเทคโนโลยีรวมถึง “วิธีการ” ที่มนุษย์พัฒนาขึ้นเพื่อแก้ปัญหา', 'เป็น เฉพาะเมื่อมีการจดสิทธิบัตรเชิงพาณิชย์แล้ว'], ans: 2, exp: 'เทคโนโลยีไม่ได้จำกัดแค่ชิ้นงาน แต่รวมถึง “วิธีการ” (Method/Process) ที่แก้ปัญหาได้อย่างเป็นระบบ' },
+      { diff: 'hard', topic: 'กระบวนการทำงาน (IPOF)', q: '7. พัดลมตั้งโต๊ะธรรมดาที่มีเพียงปุ่มกดเบอร์ 1-2-3 และเครื่องปิ้งขนมปังแบบหมุนตั้งเวลา มีลักษณะร่วมกันในข้อใด?', opts: ['ทั้งคู่เป็นระบบปิด (Closed-loop) ที่มี Feedback สมบูรณ์', 'ทั้งคู่เป็นระบบเปิด (Open-loop) ที่ไม่มีข้อมูลย้อนกลับ (Feedback) มาตรวจสอบผลลัพธ์จริง', 'ทั้งคู่ไม่มีกระบวนการ (Process)', 'ทั้งคู่ไม่จัดเป็นเทคโนโลยี'], ans: 1, exp: 'พัดลมธรรมดาไม่วัดอุณหภูมิห้อง และเครื่องปิ้งตั้งเวลาไม่วัดความเกรียมขนมปัง จึงไม่มี Feedback ทั้งคู่' },
+      { diff: 'hard', topic: 'กระบวนการทำงาน (IPOF)', q: '8. ในระบบประตูเลื่อนอัตโนมัติหน้าร้านสะดวกซื้อ ข้อใดจับคู่ Input – Process – Output ได้ถูกต้องที่สุด?', opts: ['Input: ประตูเปิด | Process: คนเดินผ่าน | Output: ไฟฟ้า', 'Input: สัญญาณการเคลื่อนไหวและไฟฟ้า | Process: วงจรประมวลผลสั่งมอเตอร์ดึงประตู | Output: บานประตูเลื่อนเปิดออก', 'Input: มอเตอร์ | Process: ประตูเปิด | Output: ความเย็นในร้าน', 'Input: แอร์ในร้าน | Process: เซ็นเซอร์ | Output: ไฟฟ้า'], ans: 1, exp: 'Input คือสัญญาณการเคลื่อนไหว+ไฟฟ้า, Process คือการประมวลผลและหมุนมอเตอร์, Output คือประตูเปิด' },
+      { diff: 'hard', topic: 'ระบบทางเทคโนโลยี', q: '9. หากออกแบบระบบไฟสนามอัตโนมัติด้วยเซ็นเซอร์แสง (LDR) แต่ติดตั้งเซ็นเซอร์ไว้ “ใต้หลอดไฟสนามโดยตรง” จะเกิดความผิดพลาดใด?', opts: ['ไฟสนามจะไม่ติดเลยตลอดทั้งคืน', 'เมื่อไฟติด แสงหลอดไฟจะส่องโดนเซ็นเซอร์ ทำให้ระบบนึกว่าสว่างแล้วสั่งปิดไฟวนซ้ำจนกระพริบไม่หยุด', 'ค่าไฟฟ้าจะกลายเป็นศูนย์ทันที', 'หลอดไฟจะเปลี่ยนสีเองได้'], ans: 1, exp: 'เกิด Feedback Loop ผิดพลาด เพราะ Output (แสงจากหลอดไฟ) ย้อนกลับมารบกวนตัวรับสัญญาณ (LDR)' },
+      { diff: 'hard', topic: 'ระบบที่ซับซ้อน', q: '10. ในระบบรถยนต์ เหตุใดความเสียหายของ “ระบบไฟฟ้า (แบตเตอรี่)” จึงเกิด Domino Effect รุนแรงกว่าระบบเครื่องเสียง?', opts: ['เพราะแบตเตอรี่มีขนาดใหญ่และหนักกว่า', 'เพราะ Output (กระแสไฟฟ้า) ของระบบไฟฟ้าเป็น Input สำคัญที่เลี้ยงระบบสตาร์ท ECU และระบบย่อยอื่น ๆ', 'เพราะเครื่องเสียงไม่ได้อยู่ในตัวรถ', 'เพราะแบตเตอรี่ทำหน้าที่เบรกล้อรถโดยตรง'], ans: 1, exp: 'ระบบย่อยต้นน้ำที่จ่าย Output ไปเป็น Input ให้หลายระบบอื่น หากชำรุดจะทำให้ระบบปลายน้ำดับเป็นลูกโซ่' },
+      { diff: 'hard', topic: 'ระบบที่ซับซ้อน', q: '11. ในระบบสมาร์ทโฟน หาก “หน้าจอสัมผัสแตกจนมืดสนิท” แต่แบตเตอรี่ CPU และชิป 5G ยังปกติ ข้อใดวิเคราะห์ได้ถูกต้องที่สุด?', opts: ['สมาร์ทโฟนยังรับสายและมีเสียงแจ้งเตือนเข้าได้ แต่ผู้ใช้ไม่สามารถมองเห็นหรือป้อนคำสั่งผ่านจอได้', 'ชิป 5G จะระเบิดตามทันที', 'แบตเตอรี่จะไม่สามารถเก็บประจุไฟได้อีกต่อไป', 'สมาร์ทโฟนจะซ่อมหน้าจอตัวเองด้วย Feedback'], ans: 0, exp: 'ระบบพลังงานและเครือข่ายยังทำงานได้ แต่ระบบย่อยด้านการแสดงผลและรับสัมผัสล้มเหลวจึงโต้ตอบไม่ได้' },
+      { diff: 'hard', topic: 'ความเปลี่ยนแปลงทางเทคโนโลยี', q: '12. การที่หลายประเทศบังคับลดคาร์บอนในรถยนต์ ควบคู่กับการพัฒนาแบตเตอรี่ชาร์จเร็วราคาถูกลง สะท้อนปัจจัยขับเคลื่อนใด?', opts: ['ด้านสิ่งแวดล้อม ควบคู่กับความก้าวหน้าทางวิทยาศาสตร์และเทคโนโลยี', 'ด้านการลดลงของประชากรโลก', 'ด้านการยกเลิกการใช้ไฟฟ้าทั่วโลก', 'ด้านความนิยมสะสมรถโบราณ'], ans: 0, exp: 'วิกฤตโลกร้อน (ปัจจัยสิ่งแวดล้อม) และนวัตกรรมแบตเตอรี่ (ความก้าวหน้าทางวิทยาศาสตร์) ขับเคลื่อนยุค EV' },
+      { diff: 'hard', topic: 'ความเปลี่ยนแปลงทางเทคโนโลยี', q: '13. การที่บริษัทเทคโนโลยีเร่งผลิต “หุ่นยนต์ดูแลผู้สูงอายุ” และ “นาฬิกาตรวจจับการหกล้ม” มีปัจจัยขับเคลื่อนหลักจากด้านใด?', opts: ['การเปลี่ยนแปลงโครงสร้างสังคมสู่สังคมผู้สูงอายุ (เศรษฐกิจและสังคม)', 'การขาดแคลนแร่ธาตุผลิตสมาร์ทโฟน', 'สภาพอากาศที่หนาวเย็นขึ้น', 'การลดลงของความเร็วอินเทอร์เน็ต'], ans: 0, exp: 'สังคมผู้สูงอายุสร้างความต้องการและตลาดใหม่ด้านสุขภาพ เป็นปัจจัยด้านเศรษฐกิจและสังคมโดยตรง' },
+      { diff: 'hard', topic: 'การรู้เท่าทันเทคโนโลยี', q: '14. เพื่อนสนิททักแชทขอยืมเงินด่วนให้โอนเข้าบัญชีคนอื่น พร้อมส่งคลิปเสียงที่คล้ายเสียงเพื่อนแต่พูดจาแข็งทื่อ ควรตรวจสอบอย่างไร?', opts: ['รีบโอนทันทีเพราะมีเสียงยืนยัน', 'โทรกลับด้วยเบอร์จริงหรือวิดีโอคอลยืนยันตัวตนก่อน เพราะอาจถูกแฮกบัญชีและใช้ AI เลียนแบบเสียง', 'โอนให้ครึ่งหนึ่งก่อนเพื่อลองใจ', 'แชร์แชทลงโซเชียลทันที'], ans: 1, exp: 'มิจฉาชีพใช้ AI Voice Cloning เลียนแบบเสียงได้ การยืนยันตัวตนผ่านช่องทางอื่น (Out-of-band) ปลอดภัยที่สุด' },
+      { diff: 'hard', topic: 'การปรับใช้กับวิชาชีพ', q: '15. ในยุคที่ AI สร้างภาพ เขียนบทความ และเขียนโค้ดได้รวดเร็ว ทักษะใดสำคัญที่สุดเพื่อให้ทำงานร่วมกับ AI ในวิชาชีพอนาคตได้ยั่งยืน?', opts: ['หลีกเลี่ยงการใช้คอมพิวเตอร์ทุกชนิด', 'คัดลอกงานจาก AI ส่งโดยไม่ตรวจสอบ', 'การคิดวิเคราะห์ การตั้งคำถาม (Prompting) การตรวจสอบข้อเท็จจริง ความคิดสร้างสรรค์ และจริยธรรม', 'ท่องจำข้อมูลดิบให้มากกว่าคอมพิวเตอร์'], ans: 2, exp: 'มนุษย์ต้องใช้ AI เป็นเครื่องมือทุ่นแรง ควบคู่กับการคิดวิเคราะห์ ตรวจสอบความถูกต้อง และจริยธรรมวิชาชีพ' }
+    ];
+
+    // --- DRAG & DROP 5 QUESTIONS (Q16-Q20) ---
+    const dndData = [
+      {
+        topic: 'ความเป็นมาของเทคโนโลยี',
+        q: '16. ลากวางจับคู่ “ยุคของเทคโนโลยี” ให้ตรงกับตัวอย่างนวัตกรรมที่เกิดขึ้นในยุคนั้น',
+        pairs: [
+          { chip: 'ขวานหินกะเทาะ และการก่อไฟ', slot: 'ยุคหิน (เอาชีวิตรอด)' },
+          { chip: 'คันไถ และระบบชลประทาน', slot: 'ยุคเกษตรกรรม (ผลิตอาหาร)' },
+          { chip: 'เครื่องจักรไอน้ำ และโรงงานทอผ้า', slot: 'ยุคอุตสาหกรรม (ผลิตจำนวนมาก)' },
+          { chip: 'อินเทอร์เน็ต 5G และปัญญาประดิษฐ์', slot: 'ยุคสารสนเทศและดิจิทัล' }
+        ],
+        exp: 'แต่ละยุคพัฒนาเทคโนโลยีเพื่อตอบโจทย์หลักของมนุษย์ ตั้งแต่ความอยู่รอด เกษตรกรรม อุตสาหกรรม จนถึงยุคดิจิทัล'
+      },
+      {
+        topic: 'กระบวนการทำงาน (IPOF)',
+        q: '17. ลากวางจัดหมวดหมู่องค์ประกอบ IPOF ของ “ระบบเครื่องปรับอากาศ” ให้ถูกต้อง',
+        pairs: [
+          { chip: 'ไฟฟ้า อากาศร้อน และค่า 25°C ที่ตั้งไว้', slot: '1. ตัวป้อน (Input)' },
+          { chip: 'คอมเพรสเซอร์ดูดซับความร้อนและเป่าลมเย็น', slot: '2. กระบวนการ (Process)' },
+          { chip: 'อากาศภายในห้องที่เย็นสบาย 25°C', slot: '3. ผลผลิต (Output)' },
+          { chip: 'เซ็นเซอร์วัดห้องเย็นครบ 25°C แล้วสั่งตัดไฟ', slot: '4. ข้อมูลย้อนกลับ (Feedback)' }
+        ],
+        exp: 'เครื่องปรับอากาศเป็นระบบปิด (Closed-loop) ที่ครบทั้ง Input, Process, Output และ Feedback คุมอุณหภูมิ'
+      },
+      {
+        topic: 'ระบบที่ซับซ้อน',
+        q: '18. ลากวางจับคู่ “ระบบย่อยในรถยนต์” ให้ตรงกับหน้าที่หลักของแต่ละระบบ',
+        pairs: [
+          { chip: 'เปลี่ยนเชื้อเพลิง/ไฟฟ้าเป็นแรงหมุนล้อ', slot: '⚙️ ระบบขับเคลื่อน' },
+          { chip: 'สร้างแรงเสียดทานเพื่อชะลอและหยุดรถ', slot: '🛑 ระบบเบรก' },
+          { chip: 'จ่ายไฟ 12V ให้สตาร์ทเครื่องและไฟหน้า', slot: '⚡ ระบบไฟฟ้าและแสงสว่าง' },
+          { chip: 'ควบคุมอุณหภูมิความเย็นในห้องโดยสาร', slot: '❄️ ระบบปรับอากาศ' }
+        ],
+        exp: 'รถยนต์เป็นระบบที่ซับซ้อนซึ่งประกอบด้วยระบบย่อยหลายระบบที่ทำงานประสานและพึ่งพาอาศัยกัน'
+      },
+      {
+        topic: 'ความเปลี่ยนแปลงทางเทคโนโลยี',
+        q: '19. ลากวางจับคู่ “ตัวอย่างเทคโนโลยี” ให้ตรงกับปัจจัยขับเคลื่อนความเปลี่ยนแปลงหลัก',
+        pairs: [
+          { chip: 'แอปสั่งอาหารเดลิเวอรีและหุ่นยนต์ดูดฝุ่น', slot: '1. ความต้องการความสะดวกของมนุษย์' },
+          { chip: 'ไมโครชิปนาโนและแบตเตอรี่ความจุสูง', slot: '2. ความก้าวหน้าทางวิทยาศาสตร์' },
+          { chip: 'หุ่นยนต์ดูแลผู้สูงอายุและนาฬิกาเตือนหกล้ม', slot: '3. เศรษฐกิจและสังคมผู้สูงอายุ' },
+          { chip: 'รถยนต์ไฟฟ้า EV และแผงโซลาร์เซลล์', slot: '4. ปัญหาสิ่งแวดล้อมและโลกร้อน' }
+        ],
+        exp: 'เทคโนโลยีเปลี่ยนแปลงตลอดเวลาจาก 4 ปัจจัยหลัก: ความต้องการมนุษย์ วิทยาศาสตร์ เศรษฐกิจสังคม และสิ่งแวดล้อม'
+      },
+      {
+        topic: 'การปรับใช้กับวิชาชีพ',
+        q: '20. ลากวางจับคู่ “เทคโนโลยีที่เหมาะสมที่สุด” ให้ตรงกับสายอาชีพด้านขวา',
+        pairs: [
+          { chip: 'โดรนพ่นปุ๋ยและระบบ Smart Farm', slot: '🌾 อาชีพเกษตรกร' },
+          { chip: 'แพทย์ทางไกล Telemedicine และ AI อ่านฟิล์ม', slot: '🩺 อาชีพแพทย์และพยาบาล' },
+          { chip: 'ระบบขายหน้าร้าน POS ตัดสต็อกอัตโนมัติ', slot: '🛒 อาชีพพ่อค้าแม่ค้า/ร้านค้า' },
+          { chip: 'โปรแกรม CAD และเครื่องพิมพ์ 3 มิติ', slot: '🎨 อาชีพนักออกแบบ' }
+        ],
+        exp: 'การเลือกเทคโนโลยีต้องวิเคราะห์ปัญหาจริงของแต่ละวิชาชีพเพื่อนำมาทุ่นแรง ลดความผิดพลาด และเพิ่มมูลค่า'
+      }
+    ];
+
+    let quizIdx = 0; // 0..19
+    let quizAnswered = false;
+    let quizFinished = false;
+    let scoreEasy = 0, scoreHard = 0, scoreDnd = 0;
+    let userResults = []; // { qText, ok, correctStr, exp }
+
+    // DnD state for current question
+    let dndPlacements = [null, null, null, null];
+    let dndSelectedChipIdx = null;
+    let dndShuffledChips = [];
+
+    function renderQuizStep() {
+      quizAnswered = false;
+      const isDnd = quizIdx >= 15;
+      document.getElementById('quiz-counter-badge').textContent = `ข้อ ${quizIdx + 1} / 20`;
+      document.getElementById('quiz-progress-bar').style.width = `${((quizIdx + 1) / 20) * 100}%`;
+
+      const diffBadge = document.getElementById('quiz-diff-badge');
+      const mcqBox = document.getElementById('quiz-mcq-box');
+      const dndBox = document.getElementById('quiz-dnd-box');
+
+      if (!isDnd) {
+        mcqBox.classList.remove('hidden'); mcqBox.classList.add('flex');
+        dndBox.classList.add('hidden'); dndBox.classList.remove('flex');
+        const item = mcqData[quizIdx];
+        document.getElementById('quiz-topic-tag').textContent = `หัวข้อ: ${item.topic}`;
+        if (item.diff === 'easy') {
+          diffBadge.textContent = '🟢 ปรนัยระดับง่าย';
+          diffBadge.className = 'px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[19px]';
+        } else {
+          diffBadge.textContent = '🟠 ปรนัยระดับยาก (วิเคราะห์)';
+          diffBadge.className = 'px-4 py-1.5 rounded-full bg-orange-100 text-orange-800 font-extrabold text-[19px]';
+        }
+
+        document.getElementById('quiz-q-text').textContent = item.q;
+        const labels = ['ก.', 'ข.', 'ค.', 'ง.'];
+        document.getElementById('quiz-options-grid').innerHTML = item.opts.map((opt, i) => `
+          <button id="qopt-${i}" onclick="selectQuizOption(${i})" class="p-6 rounded-2xl border-2 border-slate-200 bg-white hover:bg-skGreenBg hover:border-skGreen text-left transition cursor-pointer flex items-start gap-4">
+            <span class="w-11 h-11 min-w-[44px] rounded-xl bg-slate-100 text-slate-700 font-extrabold text-[22px] flex items-center justify-center">${labels[i]}</span>
+            <span class="text-[22px] font-bold text-slate-800 leading-snug">${opt}</span>
+          </button>
+        `).join('');
+
+        const expBar = document.getElementById('quiz-explain-bar');
+        expBar.className = 'min-h-[120px] rounded-2xl p-5 border-2 bg-slate-50 border-slate-200 flex items-center justify-between gap-6';
+        document.getElementById('quiz-explain-text').className = 'text-[21px] font-semibold text-slate-500 leading-snug';
+        document.getElementById('quiz-explain-text').textContent = 'อ่านโจทย์ให้ละเอียดแล้วเลือกคำตอบที่ถูกต้องที่สุด (กดคีย์ 1–4 ได้)';
+        document.getElementById('quiz-next-btn').classList.add('hidden');
+      } else {
+        mcqBox.classList.add('hidden'); mcqBox.classList.remove('flex');
+        dndBox.classList.remove('hidden'); dndBox.classList.add('flex');
+        const dItem = dndData[quizIdx - 15];
+        document.getElementById('quiz-topic-tag').textContent = `หัวข้อ: ${dItem.topic}`;
+        diffBadge.textContent = '🟣 แบบลากวาง (Drag & Drop)';
+        diffBadge.className = 'px-4 py-1.5 rounded-full bg-purple-100 text-purple-800 font-extrabold text-[19px]';
+        document.getElementById('dnd-q-title').textContent = dItem.q;
+
+        // Deterministic shuffle per question so chips aren't in straight order
+        const order = [2, 0, 3, 1];
+        dndShuffledChips = order.map(origIdx => ({ origIdx, text: dItem.pairs[origIdx].chip }));
+        dndPlacements = [null, null, null, null];
+        dndSelectedChipIdx = null;
+
+        document.getElementById('dnd-check-btn').classList.remove('hidden');
+        document.getElementById('dnd-reset-btn').classList.remove('hidden');
+        document.getElementById('dnd-next-btn').classList.add('hidden');
+        const bar = document.getElementById('dnd-explain-bar');
+        bar.className = 'min-h-[104px] rounded-2xl p-4 border-2 bg-slate-50 border-slate-200 flex items-center justify-between gap-6';
+        document.getElementById('dnd-explain-text').className = 'text-[21px] font-semibold text-slate-500 leading-snug';
+        document.getElementById('dnd-explain-text').textContent = 'วางป้ายคำตอบให้ครบทั้ง 4 ช่อง แล้วกดปุ่ม “ตรวจคำตอบ”';
+        renderDndBoard();
+      }
+    }
+
+    function selectQuizOption(choiceIdx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const item = mcqData[quizIdx];
+      const ok = choiceIdx === item.ans;
+      if (ok) { if (item.diff === 'easy') scoreEasy++; else scoreHard++; }
+      const labels = ['ก.', 'ข.', 'ค.', 'ง.'];
+      userResults[quizIdx] = { qText: item.q, ok, correctStr: `${labels[item.ans]} ${item.opts[item.ans]}`, exp: item.exp };
+
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`qopt-${i}`);
+        btn.disabled = true;
+        if (i === item.ans) btn.className = 'p-6 rounded-2xl border-[3px] border-skGreen bg-emerald-50 text-left flex items-start gap-4 shadow-sm';
+        else if (i === choiceIdx && !ok) btn.className = 'p-6 rounded-2xl border-[3px] border-rose-500 bg-rose-50 text-left flex items-start gap-4';
+        else btn.className = 'p-6 rounded-2xl border-2 border-slate-200 bg-slate-50 opacity-55 text-left flex items-start gap-4';
+      }
+
+      const expBar = document.getElementById('quiz-explain-bar');
+      const expTxt = document.getElementById('quiz-explain-text');
+      const nextBtn = document.getElementById('quiz-next-btn');
+      expBar.className = ok
+        ? 'min-h-[120px] rounded-2xl p-5 border-2 bg-emerald-50 border-skGreen flex items-center justify-between gap-6'
+        : 'min-h-[120px] rounded-2xl p-5 border-2 bg-rose-50 border-rose-400 flex items-center justify-between gap-6';
+      expTxt.className = ok ? 'text-[21px] font-bold text-skGreenDark leading-snug' : 'text-[21px] font-bold text-rose-800 leading-snug';
+      expTxt.textContent = ok ? `✅ ถูกต้อง! ${item.exp}` : `❌ ยังไม่ถูก (เฉลย: ${labels[item.ans]}) — ${item.exp}`;
+      nextBtn.textContent = quizIdx === 14 ? 'เข้าสู่ส่วนลากวาง (ข้อ 16) →' : 'ข้อถัดไป (Enter) →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    // --- DRAG & DROP HANDLERS (BOTH DRAG AND CLICK-TO-PLACE) ---
+    function renderDndBoard() {
+      const dItem = dndData[quizIdx - 15];
+      const placedSet = new Set(dndPlacements.filter(x => x !== null));
+
+      document.getElementById('dnd-chips-pool').innerHTML = dndShuffledChips.map((ch) => {
+        const isUsed = placedSet.has(ch.origIdx);
+        const isSel = dndSelectedChipIdx === ch.origIdx;
+        return `
+          <div draggable="${!isUsed && !quizAnswered}"
+               ondragstart="event.dataTransfer.setData('text/plain', '${ch.origIdx}')"
+               onclick="${!isUsed && !quizAnswered ? `selectDndChip(${ch.origIdx})` : ''}"
+               class="dnd-chip p-4 rounded-2xl border-2 font-extrabold text-[20px] transition ${isUsed ? 'bg-slate-200 border-slate-300 text-slate-400 opacity-50 line-through cursor-default' : (isSel ? 'selected-chip text-skOrangeDark' : 'bg-white border-skGreenBorder text-slate-800 hover:border-skOrange shadow-sm')}">
+            🏷️ ${ch.text}
+          </div>`;
+      }).join('');
+
+      document.getElementById('dnd-slots-pool').innerHTML = dItem.pairs.map((p, slotIdx) => {
+        const placedOrig = dndPlacements[slotIdx];
+        const placedText = placedOrig !== null ? dItem.pairs[placedOrig].chip : null;
+        let slotStyle = 'bg-white border-dashed border-slate-300';
+        if (quizAnswered) {
+          slotStyle = placedOrig === slotIdx ? 'bg-emerald-50 border-solid border-skGreen' : 'bg-rose-50 border-solid border-rose-500';
+        } else if (placedText) {
+          slotStyle = 'bg-skYellowBg border-solid border-skYellowBorder';
+        }
+        return `
+          <div ondragover="event.preventDefault(); this.classList.add('drag-over')"
+               ondragleave="this.classList.remove('drag-over')"
+               ondrop="event.preventDefault(); this.classList.remove('drag-over'); dropChipToSlot(Number(event.dataTransfer.getData('text/plain')), ${slotIdx})"
+               onclick="${!quizAnswered ? `clickDndSlot(${slotIdx})` : ''}"
+               class="dnd-slot p-3.5 rounded-2xl border-[2.5px] ${slotStyle} flex items-center justify-between gap-4 cursor-pointer transition">
+            <span class="text-[20px] font-extrabold text-slate-800 shrink-0">${p.slot}</span>
+            <span class="px-4 py-2 rounded-xl text-[19px] font-bold ${placedText ? 'bg-white border border-slate-300 text-skCharcoal shadow-sm' : 'text-slate-400'}">
+              ${placedText ? placedText : 'วางป้ายที่นี่...'}
+            </span>
+          </div>`;
+      }).join('');
+    }
+
+    function selectDndChip(origIdx) {
+      dndSelectedChipIdx = dndSelectedChipIdx === origIdx ? null : origIdx;
+      renderDndBoard();
+    }
+    function dropChipToSlot(origIdx, slotIdx) {
+      if (quizAnswered) return;
+      // Remove from previous slot if already placed
+      const prev = dndPlacements.indexOf(origIdx);
+      if (prev !== -1) dndPlacements[prev] = null;
+      dndPlacements[slotIdx] = origIdx;
+      dndSelectedChipIdx = null;
+      renderDndBoard();
+    }
+    function clickDndSlot(slotIdx) {
+      if (quizAnswered) return;
+      if (dndSelectedChipIdx !== null) {
+        dropChipToSlot(dndSelectedChipIdx, slotIdx);
+      } else if (dndPlacements[slotIdx] !== null) {
+        dndPlacements[slotIdx] = null;
+        renderDndBoard();
+      }
+    }
+    function resetCurrentDnd() {
+      if (quizAnswered) return;
+      dndPlacements = [null, null, null, null];
+      dndSelectedChipIdx = null;
+      renderDndBoard();
+    }
+
+    function checkDndAnswer() {
+      if (quizAnswered) return;
+      if (dndPlacements.includes(null)) {
+        const txt = document.getElementById('dnd-explain-text');
+        txt.className = 'text-[21px] font-extrabold text-rose-700';
+        txt.textContent = '⚠️ กรุณาวางป้ายคำตอบให้ครบทั้ง 4 ช่องก่อนกดตรวจคำตอบครับ!';
+        return;
+      }
+      quizAnswered = true;
+      const dItem = dndData[quizIdx - 15];
+      const allCorrect = dndPlacements.every((val, idx) => val === idx);
+      if (allCorrect) scoreDnd++;
+
+      const summaryPairs = dItem.pairs.map(p => `${p.slot} = ${p.chip}`).join(' | ');
+      userResults[quizIdx] = { qText: dItem.q, ok: allCorrect, correctStr: summaryPairs, exp: dItem.exp };
+
+      renderDndBoard();
+      document.getElementById('dnd-check-btn').classList.add('hidden');
+      document.getElementById('dnd-reset-btn').classList.add('hidden');
+      const nextBtn = document.getElementById('dnd-next-btn');
+      nextBtn.textContent = quizIdx < 19 ? 'ข้อถัดไป →' : 'ดูสรุปผลคะแนน 20 ข้อ 🏆';
+      nextBtn.classList.remove('hidden');
+
+      const bar = document.getElementById('dnd-explain-bar');
+      const txt = document.getElementById('dnd-explain-text');
+      bar.className = allCorrect
+        ? 'min-h-[104px] rounded-2xl p-4 border-2 bg-emerald-50 border-skGreen flex items-center justify-between gap-6'
+        : 'min-h-[104px] rounded-2xl p-4 border-2 bg-rose-50 border-rose-400 flex items-center justify-between gap-6';
+      txt.className = allCorrect ? 'text-[21px] font-bold text-skGreenDark' : 'text-[21px] font-bold text-rose-800';
+      txt.textContent = allCorrect ? `✅ เยี่ยมมาก จับคู่ถูกต้องทั้งหมด! ${dItem.exp}` : `❌ มีบางคู่ยังไม่ถูกต้อง (ดูสีเขียว/แดงด้านบน) — ${dItem.exp}`;
+    }
+
+    function nextQuizQuestion() {
+      if (quizIdx < 19) {
+        quizIdx++;
+        renderQuizStep();
+      } else {
+        showQuizSummary();
+      }
+    }
+
+    function showQuizSummary() {
+      quizFinished = true;
+      document.getElementById('quiz-mcq-box').classList.add('hidden');
+      document.getElementById('quiz-dnd-box').classList.add('hidden');
+      const sumBox = document.getElementById('quiz-summary-box');
+      sumBox.classList.remove('hidden'); sumBox.classList.add('flex');
+
+      const total = scoreEasy + scoreHard + scoreDnd;
+      const pct = Math.round((total / 20) * 100);
+      document.getElementById('sum-score').textContent = `${total} / 20 (${pct}%)`;
+      document.getElementById('sum-easy').textContent = `${scoreEasy} / 5`;
+      document.getElementById('sum-hard').textContent = `${scoreHard} / 10`;
+      document.getElementById('sum-dnd').textContent = `${scoreDnd} / 5`;
+
+      let emoji = '🏆', level = 'ระดับดีเยี่ยม! เชี่ยวชาญวิชาการออกแบบและเทคโนโลยี ม.4';
+      if (pct < 50) { emoji = '📘'; level = 'ควรทบทวนเนื้อหาสไลด์ 1–7 เพิ่มเติมแล้วลองทำใหม่อีกครั้ง'; }
+      else if (pct < 80) { emoji = '🌟'; level = 'ระดับดีมาก! เข้าใจหลักการและวิเคราะห์สถานการณ์ได้แม่นยำ'; }
+      document.getElementById('sum-emoji').textContent = emoji;
+      document.getElementById('sum-level').textContent = level;
+    }
+
+    function restartQuiz() {
+      quizIdx = 0; scoreEasy = 0; scoreHard = 0; scoreDnd = 0;
+      quizFinished = false; userResults = [];
+      document.getElementById('quiz-summary-box').classList.add('hidden');
+      document.getElementById('quiz-summary-box').classList.remove('flex');
+      renderQuizStep();
+    }
+
+    function openReviewModal() {
+      document.getElementById('quiz-review-list').innerHTML = userResults.map((r) => `
+        <div class="p-5 rounded-2xl border-2 ${r.ok ? 'bg-emerald-50/70 border-skGreenBorder' : 'bg-rose-50/70 border-rose-300'}">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-extrabold text-[20px] text-slate-900">${r.qText}</span>
+            <span class="px-3.5 py-1 rounded-full font-extrabold text-[17px] shrink-0 ml-4 ${r.ok ? 'bg-skGreen text-white' : 'bg-rose-600 text-white'}">${r.ok ? 'ถูก' : 'ผิด'}</span>
+          </div>
+          <div class="text-[18.5px] font-bold ${r.ok ? 'text-skGreenDark' : 'text-rose-700'}">เฉลย: ${r.correctStr}</div>
+          <div class="text-[18px] text-slate-700 mt-1">💡 ${r.exp}</div>
+        </div>
+      `).join('');
+      document.getElementById('quiz-review-modal').classList.remove('hidden');
+    }
+    function closeReviewModal() { document.getElementById('quiz-review-modal').classList.add('hidden'); }
+
+    // =========================================================
+    // 11. INITIALIZATION
+    // =========================================================
+    window.onload = function () {
+      fitDeckToScreen();
+      updateSlideUI();
+      selectEra(0);
+      renderS1Machine();
+      selectS2Device(0);
+      selectS3Sim(0);
+      selectS4System(0);
+      selectS5Factor(0);
+      renderS5Timeline();
+      renderS6Accordion();
+      selectS6Case(0);
+      renderS7();
+    };
+  </script>
+</body>
+</html>
