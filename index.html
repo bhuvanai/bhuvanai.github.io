@@ -4,9 +4,154 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CCTV Survey" />
   <meta name="theme-color" content="#F2F2F7" />
   <title>ระบบสำรวจจุดติดตั้งกล้องวงจรปิด (CCTV Site Survey)</title>
+
+  <!-- App Icons & PWA Manifest (Populated synchronously below for iOS Add to Home Screen) -->
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" />
+  <link id="favicon-png" rel="icon" type="image/png" sizes="192x192" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230A84FF'/%3E%3Cstop offset='100%25' stop-color='%231D4ED8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Crect x='96' y='168' width='228' height='176' rx='36' fill='%23ffffff'/%3E%3Cpath d='M336 218l80-42c12-6 26 2 26 16v128c0 14-14 22-26 16l-80-42v-76z' fill='%23ffffff'/%3E%3Ccircle cx='186' cy='256' r='44' fill='%231D4ED8'/%3E%3Ccircle cx='186' cy='256' r='22' fill='%2360A5FA'/%3E%3Ccircle cx='280' cy='208' r='13' fill='%23FF3B30'/%3E%3C/svg%3E" />
+  <link id="pwa-manifest" rel="manifest" />
+
+  <!-- Synchronous High-Res PNG App Icon & Manifest Generator for iOS Safari -->
+  <script>
+    (function generateAppIconsAndManifest() {
+      try {
+        function drawCCTVIcon(size) {
+          var canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          var ctx = canvas.getContext('2d');
+          var s = size / 512;
+
+          // 1. Full-bleed Apple iOS Minimalist Blue Gradient (square so iOS clips squircle cleanly)
+          var bgGrad = ctx.createLinearGradient(0, 0, size, size);
+          bgGrad.addColorStop(0, '#0A84FF');
+          bgGrad.addColorStop(1, '#1D4ED8');
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, size, size);
+
+          // Subtle top-left gloss highlight
+          var gloss = ctx.createRadialGradient(size * 0.25, size * 0.18, 0, size * 0.25, size * 0.18, size * 0.72);
+          gloss.addColorStop(0, 'rgba(255, 255, 255, 0.24)');
+          gloss.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = gloss;
+          ctx.fillRect(0, 0, size, size);
+
+          // Helper for rounded rectangle
+          function roundRect(x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+          }
+
+          // 2. Modern White CCTV Camera Body with Soft Drop Shadow
+          ctx.save();
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.28)';
+          ctx.shadowBlur = 28 * s;
+          ctx.shadowOffsetY = 12 * s;
+          ctx.fillStyle = '#FFFFFF';
+          roundRect(88 * s, 162 * s, 234 * s, 188 * s, 40 * s);
+          ctx.fill();
+
+          // Camera Lens Hood / Cone on Right
+          ctx.beginPath();
+          ctx.moveTo(334 * s, 222 * s);
+          ctx.lineTo(408 * s, 178 * s);
+          ctx.quadraticCurveTo(426 * s, 168 * s, 426 * s, 188 * s);
+          ctx.lineTo(426 * s, 324 * s);
+          ctx.quadraticCurveTo(426 * s, 344 * s, 408 * s, 334 * s);
+          ctx.lineTo(334 * s, 290 * s);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // 3. Camera Lens Ring & Glass Reflection
+          ctx.beginPath();
+          ctx.arc(188 * s, 256 * s, 52 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#1D4ED8';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(188 * s, 256 * s, 34 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#0A84FF';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(188 * s, 256 * s, 18 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#0F172A';
+          ctx.fill();
+
+          // Lens Specular Glint
+          ctx.beginPath();
+          ctx.arc(176 * s, 244 * s, 7 * s, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.fill();
+
+          // 4. Glowing Red Recording Status LED (#FF3B30)
+          ctx.save();
+          ctx.shadowColor = 'rgba(255, 59, 48, 0.85)';
+          ctx.shadowBlur = 18 * s;
+          ctx.beginPath();
+          ctx.arc(282 * s, 202 * s, 14 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#FF3B30';
+          ctx.fill();
+          ctx.restore();
+
+          // Inner bright core on LED
+          ctx.beginPath();
+          ctx.arc(279 * s, 199 * s, 4.5 * s, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+          ctx.fill();
+
+          return canvas.toDataURL('image/png');
+        }
+
+        var icon512 = drawCCTVIcon(512);
+        var icon180 = drawCCTVIcon(180);
+
+        // Expose for in-app Home Screen preview modal
+        window.__CCTV_APP_ICON__ = icon512;
+
+        // Assign to apple-touch-icon & favicon
+        var appleIconEl = document.getElementById('apple-touch-icon');
+        if (appleIconEl) appleIconEl.href = icon180;
+
+        var faviconEl = document.getElementById('favicon-png');
+        if (faviconEl) faviconEl.href = icon512;
+
+        // Build & attach Web App Manifest JSON via Blob URL
+        var manifest = {
+          name: 'สำรวจจุดติดตั้งกล้องวงจรปิด',
+          short_name: 'CCTV Survey',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#F2F2F7',
+          theme_color: '#F2F2F7',
+          icons: [
+            { src: icon180, sizes: '180x180', type: 'image/png', purpose: 'any' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        var blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        var manifestEl = document.getElementById('pwa-manifest');
+        if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
+      } catch (err) {
+        console.warn('App icon generation skipped:', err);
+      }
+    })();
+  </script>
 
   <!-- Google Fonts: Google Sans & Noto Sans Thai -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -708,6 +853,20 @@
           </button>
           <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
 
+          <!-- Add to Home Screen Guide (iPhone) -->
+          <button type="button" id="tool-a2hs"
+            class="w-full min-h-[56px] flex items-center gap-3.5 px-4 py-3 active:bg-gray-100 text-left transition">
+            <div class="w-9 h-9 rounded-[10px] bg-[#EBF5FF] text-iosBlue flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-[16px] font-semibold text-iosText">เพิ่มไปยังหน้าจอโฮม (iPhone)</div>
+              <div class="text-[12px] text-iosSub">ดูพรีวิวไอคอนแอปและวิธีติดตั้งแบบเต็มจอ</div>
+            </div>
+          </button>
+
           <!-- Clear All Data -->
           <button type="button" id="tool-clear-all"
             class="w-full min-h-[54px] flex items-center justify-center gap-2 px-4 py-3 active:bg-red-50 text-[#FF3B30] font-semibold text-[16px] transition">
@@ -723,6 +882,52 @@
           class="w-full min-h-[54px] rounded-[18px] bg-white active:bg-gray-100 text-iosBlue font-bold text-[17px] shadow-lg transition">
           ยกเลิก
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ADD TO HOME SCREEN (iOS) PREVIEW & GUIDE MODAL
+       ========================================================= -->
+  <div id="a2hs-modal" class="no-print fixed inset-0 z-50 hidden">
+    <div id="a2hs-backdrop" class="modal-backdrop absolute inset-0 bg-black/45 backdrop-blur-[2px] opacity-0"></div>
+    <div class="relative z-10 flex items-end justify-center h-[100dvh] px-3">
+      <div id="a2hs-panel"
+        class="modal-panel w-full max-w-[430px] safe-bottom translate-y-full opacity-0">
+        <div class="bg-white/95 backdrop-blur-xl rounded-[24px] p-5 shadow-2xl">
+          <div class="w-9 h-1 bg-[#D1D1D6] rounded-full mx-auto mb-4"></div>
+
+          <!-- Generated App Icon Preview (iOS Squircle Style) -->
+          <div class="flex flex-col items-center text-center mb-5">
+            <div class="w-[76px] h-[76px] rounded-[18px] overflow-hidden shadow-lg border border-black/5 mb-2.5 bg-iosBlue">
+              <img id="a2hs-icon-preview" src="" alt="ไอคอนแอป CCTV Survey" class="w-full h-full object-cover" />
+            </div>
+            <div class="text-[13px] font-semibold text-iosText">CCTV Survey</div>
+            <h3 class="text-[18px] font-bold text-iosText mt-2">เพิ่มไปยังหน้าจอโฮม iPhone</h3>
+            <p class="text-[13px] text-iosSub mt-0.5">เปิดใช้งานเต็มจอเหมือนแอปจริง พร้อมไอคอนด้านบน</p>
+          </div>
+
+          <!-- 3-Step iOS Safari Instructions -->
+          <div class="bg-iosBg rounded-[16px] p-3.5 space-y-3 text-[14px] text-iosText mb-5">
+            <div class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-iosBlue text-white text-[12px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <p class="leading-snug">เปิดหน้านี้ใน <strong>Safari</strong> แล้วแตะปุ่ม <strong>แชร์ (Share)</strong> ด้านล่างหน้าจอ</p>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-iosBlue text-white text-[12px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <p class="leading-snug">เลื่อนลงแล้วแตะ <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong></p>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-iosBlue text-white text-[12px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <p class="leading-snug">แตะ <strong>"เพิ่ม" (Add)</strong> มุมขวาบนเพื่อวางไอคอนบนหน้าจอโฮม</p>
+            </div>
+          </div>
+
+          <button type="button" id="btn-close-a2hs"
+            class="w-full min-h-[48px] rounded-[14px] bg-iosBlue active:opacity-85 text-white font-semibold text-[16px] shadow-iosBlue transition">
+            เข้าใจแล้ว
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -908,6 +1113,12 @@
       const elToolsBackdrop = document.getElementById('tools-backdrop');
       const elToolsPanel = document.getElementById('tools-panel');
       const elImportJsonInput = document.getElementById('import-json-input');
+
+      // Add to Home Screen Modal Elements
+      const elA2hsModal = document.getElementById('a2hs-modal');
+      const elA2hsBackdrop = document.getElementById('a2hs-backdrop');
+      const elA2hsPanel = document.getElementById('a2hs-panel');
+      const elA2hsIconPreview = document.getElementById('a2hs-icon-preview');
 
       // Lightbox, Confirm & Toast
       const elLightboxModal = document.getElementById('lightbox-modal');
@@ -1306,6 +1517,25 @@
         }, 280);
       }
 
+      function openA2hsModal() {
+        if (window.__CCTV_APP_ICON__) {
+          elA2hsIconPreview.src = window.__CCTV_APP_ICON__;
+        }
+        elA2hsModal.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          elA2hsBackdrop.classList.remove('opacity-0');
+          elA2hsPanel.classList.remove('translate-y-full', 'opacity-0');
+        });
+      }
+
+      function closeA2hsModal() {
+        elA2hsBackdrop.classList.add('opacity-0');
+        elA2hsPanel.classList.add('translate-y-full', 'opacity-0');
+        setTimeout(() => {
+          elA2hsModal.classList.add('hidden');
+        }, 280);
+      }
+
       function openLightbox(item) {
         if (!item || !item.photo) return;
         elLightboxImg.src = item.photo;
@@ -1623,6 +1853,14 @@
           const file = e.target.files && e.target.files[0];
           if (file) importJSONFile(file);
         });
+
+        // Add to Home Screen Guide Modal
+        document.getElementById('tool-a2hs').addEventListener('click', () => {
+          closeToolsModal();
+          setTimeout(openA2hsModal, 260);
+        });
+        document.getElementById('btn-close-a2hs').addEventListener('click', closeA2hsModal);
+        elA2hsBackdrop.addEventListener('click', closeA2hsModal);
 
         // Clear All Data
         document.getElementById('tool-clear-all').addEventListener('click', () => {
